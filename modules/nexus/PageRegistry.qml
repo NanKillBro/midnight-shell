@@ -50,6 +50,12 @@ QtObject {
             noFill: true
         },
         {
+            label: Tr.tr("External devices"),
+            icon: "usb",
+            description: Tr.tr("Connected hardware and storage"),
+            category: "connectivity"
+        },
+        {
             label: Tr.tr("Audio"),
             icon: "volume_up",
             description: Tr.tr("App volumes, sound devices"),

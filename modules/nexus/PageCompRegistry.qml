@@ -134,6 +134,13 @@ QtObject {
             }
         },
         Component {
+            StackPage {
+                Component {
+                    ExternalDevicesPage {}
+                }
+            }
+        },
+        Component {
             // Audio
             StackPage {
                 Component {

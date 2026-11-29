@@ -31,6 +31,8 @@ qml_module(caelestia-services
         sessionmanager.hpp
         joywake.cpp
         joywake.hpp
+        externaldevices.cpp
+        externaldevices.hpp
         discordipc.cpp
         discordipc.hpp
         networkusage.cpp

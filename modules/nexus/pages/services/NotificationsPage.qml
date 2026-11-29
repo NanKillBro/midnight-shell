@@ -199,6 +199,18 @@ PageBase {
         }
 
         ToggleRow {
+            text: qsTr("External device changes")
+            subtext: qsTr("Show toasts when external devices connect or disconnect")
+            configNode: root.targetConfig.utilities.toasts
+            propertyName: "externalDeviceChanged"
+            checked: root.targetConfig.utilities.toasts.externalDeviceChanged
+            onToggled: {
+                root.targetConfig.utilities.toasts.externalDeviceChanged = checked;
+                root.targetConfig.save();
+            }
+        }
+
+        ToggleRow {
             text: qsTr("Game mode changes")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "gameModeChanged"
