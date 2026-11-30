@@ -1219,7 +1219,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "useWallpaper": false,
         "enableFprint": true,
         "hideNotifs": false,
-        "maxFprintTries": 3,
+        "maxFprintTries": 5,
         "profilePicShape": 12,
         "recolourLogo": true,
         "enableFaceAuth": true,
