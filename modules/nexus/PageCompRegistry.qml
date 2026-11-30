@@ -15,10 +15,10 @@ import qs.modules.nexus.pages.network
 import qs.modules.nexus.pages.panels
 import qs.modules.nexus.pages.services
 import qs.modules.nexus.pages.wallandstyle
-import qs.modules.nexus.pages.panels.taskbar
 import qs.modules.nexus.pages.background
 import qs.modules.nexus.pages.tokens
 import qs.modules.nexus.pages.hyprland
+import qs.modules.nexus.pages.panels.taskbar
 
 QtObject {
     id: root
@@ -154,7 +154,11 @@ QtObject {
 
         // System
         Component {
-            PlaceholderComp {}
+            StackPage {
+                Component {
+                    UpdatesPage {}
+                }
+            }
         },
         Component {
             PlaceholderComp {}
@@ -278,7 +282,6 @@ QtObject {
                 }
             }
         },
-
 
         // About
         Component {

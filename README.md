@@ -35,6 +35,8 @@ that fork plus:
 | **Keep Awake — persistence** | `inhibitIdle` and `inhibitingIdleSince` moved from `RuntimeState` to `PersistentState`, so Keep Awake survives shell restarts and the utilities card keeps the correct "active since" time. | [`8dcced6e`](https://github.com/NanKillBro/midnight-shell/commit/8dcced6e) |
 | **Bad Apple — overlay removed** | The Bad Apple overlay was always mapped as a second full-screen `caelestia-drawers` layer, so Hyprland blurred two 1920x1080 surfaces whenever Transparency was enabled. The overlay, its video/controller shader code and asset, quick toggle, Nexus entries and config default are removed, cutting GPU usage and improving performance — on Intel Iris Xe at 1080p120, idle transparency cost dropped from 2.01 W to 1.12 W. | [`3a11fb02`](https://github.com/NanKillBro/midnight-shell/commit/3a11fb02) |
 | **Idle — controller wake** | Controller/joystick activity inhibits lock, display-off and suspend for a configurable hold time (default 30 s). A native evdev/udev service watches `ID_INPUT_JOYSTICK` event nodes, supports hotplug and virtual controllers (Steam Input, Sunshine), and is exposed as `general.idle.inhibitWhenJoystick` / `joystickTimeout` with controls in Nexus → Game Mode. | [`0cc892f7`](https://github.com/NanKillBro/midnight-shell/commit/0cc892f7) |
+| **Connectivity — external devices** | Nexus → Connectivity → External devices lists connected hardware and mounted storage. Connect/disconnect toasts are configurable, and composite devices retain their settled name and icon during removal. | [`c7176849`](https://github.com/NanKillBro/midnight-shell/commit/c71768490ef72bfcea5dbfdd587850b039557533) |
+| **System — updates** | Nexus → System → Updates loads saved package data only when opened, with search, System/AUR/Flatpak filters, manual refresh and terminal upgrades through Cachy-Update or Arch-Update. Missing helpers disable the actions; failed or timed-out checks preserve the previous list. | This revision |
 
 The "Fork Features" section below describes what dim-ghub's fork adds on top of caelestia.
 
@@ -83,7 +85,12 @@ This fork adds the following features on top of the official shell:
 -   [`bash`](https://www.gnu.org/software/bash)
 -   `qt6-base`
 -   `qt6-declarative`
-  
+
+Optional dependencies for [system updates](#system-updates):
+
+-   `cachy-update` or `arch-update` — checks for updates and performs interactive upgrades.
+-   `uwsm` and a terminal configured in `general.apps.terminal` — launches the updater for review and confirmation.
+
 Build dependencies:
 
 -   [`cmake`](https://gitlab.kitware.com/cmake/cmake)
@@ -316,6 +323,35 @@ by default. To change it, modify `paths.wallpaperDir` in `~/.config/caelestia/sh
 To set the wallpaper, you can type `>wallpaper` in the launcher to open the wallpaper switcher.
 Alternatively, you can also use `caelestia wallpaper -f <path_to_wallpaper>` to set the wallpaper directly.
 Use `caelestia wallpaper -h` for more info about this command.
+
+### System updates
+
+Open **Nexus → System → Updates** to view saved system, AUR and Flatpak updates, including
+version changes when available. Package data loads only when this page opens; opening other
+Settings pages does not trigger an update check. Search and source filters help navigate large lists.
+
+On Arch-based systems, install `cachy-update` or `arch-update` to enable update actions.
+Cachy-Update takes priority when both commands are available. The page reads the helper's existing
+cache from `${XDG_STATE_HOME:-$HOME/.local/state}/arch-update/` and follows its configuration for
+repository, AUR and Flatpak checks.
+
+- **Check for updates** runs a fresh check. Checks time out after five minutes; failures show an
+  error and preserve the previous list. The timestamp identifies saved or stale results.
+- **Install updates** opens the interactive helper through `uwsm` in the terminal configured by
+  `general.apps.terminal`, where you can review and confirm the full upgrade. Check again after
+  finishing to refresh the page.
+
+If neither helper is installed, the page shows an installation message and disables both actions.
+Existing cached results remain viewable.
+
+### External devices
+
+Open **Nexus → Connectivity → External devices** to view connected hardware and mounted storage.
+Connect/disconnect toasts are enabled by default. Toggle **External device changes** in
+**Nexus → Shell → Services → Notifications → Toast events**, or set
+`utilities.toasts.externalDeviceChanged` in `shell.json`. Turning off toasts keeps the device list
+active. Device monitoring uses the native plugin; rebuild and install it when upgrading from a
+version without this feature.
 
 ## Updating
 
@@ -1346,6 +1382,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "chargingChanged": true,
             "configLoaded": true,
             "dndChanged": true,
+            "externalDeviceChanged": true,
             "fullscreen": "off",
             "gameModeChanged": true,
             "kbLayoutChanged": true,
