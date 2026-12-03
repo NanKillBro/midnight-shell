@@ -17,6 +17,17 @@ StyledRect {
     required property ScreenState screenState
     readonly property real nonAnimHeight: btnLayout.implicitHeight + listOrControls.implicitHeight + layout.spacing + layout.anchors.margins * 2
 
+    function formatDuration(totalSeconds: real): string {
+        const secsTotal = Math.max(0, Math.floor(totalSeconds));
+        const hours = Math.floor(secsTotal / 3600);
+        const mins = Math.floor((secsTotal % 3600) / 60);
+        const secs = (secsTotal % 60).toString().padStart(2, "0");
+
+        if (hours > 0)
+            return `${hours}:${mins.toString().padStart(2, "0")}:${secs}`;
+        return `${mins}:${secs}`;
+    }
+
     implicitHeight: layout.implicitHeight + layout.anchors.margins * 2
 
     radius: Tokens.rounding.large
@@ -53,7 +64,8 @@ StyledRect {
 
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 1
-                    text: "screen_record"
+                    animate: true
+                    text: Recorder.replaying && !Recorder.recording ? "history" : "screen_record"
                     color: Recorder.running ? Colours.palette.m3onSecondary : Colours.palette.m3onSecondaryContainer
                     fontStyle: Tokens.font.icon.large
                 }
@@ -72,7 +84,13 @@ StyledRect {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Recorder.paused ? Tr.trCtx("Paused", "recorder state") : Recorder.running ? Tr.trCtx("Running...", "recorder state") : Tr.trCtx("Ready", "recorder state")
+                    text: {
+                        if (Recorder.recording)
+                            return Recorder.paused ? Tr.trCtx("Paused", "recorder state") : Tr.trCtx("Running...", "recorder state");
+                        if (Recorder.replaying)
+                            return Tr.trCtx("Replay active", "recorder state");
+                        return Tr.trCtx("Ready", "recorder state");
+                    }
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
@@ -118,12 +136,12 @@ StyledRect {
         Loader {
             id: listOrControls
 
-            property bool running: Recorder.running
+            property string mode: Recorder.recording ? "recording" : Recorder.replaying ? "replay" : "list"
 
             asynchronous: true
             Layout.fillWidth: true
             Layout.preferredHeight: implicitHeight
-            sourceComponent: running ? recordingControls : recordingList
+            sourceComponent: mode === "recording" ? recordingControls : mode === "replay" ? replayControls : recordingList
             clip: Layout.preferredHeight < implicitHeight
 
             Behavior on Layout.preferredHeight {
@@ -134,7 +152,7 @@ StyledRect {
                 Anim {}
             }
 
-            Behavior on running {
+            Behavior on mode {
                 SequentialAnimation {
                     Anim {
                         target: listOrControls
@@ -230,20 +248,8 @@ StyledRect {
             StyledText {
                 Layout.fillWidth: true
                 text: {
-                    const elapsed = Recorder.elapsed;
-
-                    const hours = Math.floor(elapsed / 3600);
-                    const mins = Math.floor((elapsed % 3600) / 60);
-                    const secs = Math.floor(elapsed % 60).toString().padStart(2, "0");
-
-                    let time;
-                    if (hours > 0)
-                        time = `${hours}:${mins.toString().padStart(2, "0")}:${secs}`;
-                    else
-                        time = `${mins}:${secs}`;
-
                     // TRANSLATORS: %1 = elapsed recording duration, e.g. 01:23
-                    return Tr.tr("Recording for %1").arg(time);
+                    return Tr.tr("Recording for %1").arg(root.formatDuration(Recorder.elapsed));
                 }
                 font: Tokens.font.body.medium
                 elide: Text.ElideMiddle
@@ -265,6 +271,92 @@ StyledRect {
                         Recorder.togglePause();
                         internalChecked = Recorder.paused;
                     }
+
+                    implicitWidth: {
+                        // Ensure even size so icon is centered properly
+                        const h = label.implicitHeight + Tokens.padding.large * 2;
+                        if (h % 2 !== 0)
+                            return h + 1;
+                        return h;
+                    }
+                }
+
+                IconButton {
+                    shapeMorph: true
+                    isRound: true
+                    icon: "stop"
+                    inactiveColour: Colours.palette.m3error
+                    inactiveOnColour: Colours.palette.m3onError
+                    font: Tokens.font.icon.medium
+                    onClicked: Recorder.stop()
+
+                    implicitWidth: {
+                        // Ensure even size so icon is centered properly
+                        const h = label.implicitHeight + Tokens.padding.large * 2;
+                        if (h % 2 !== 0)
+                            return h + 1;
+                        return h;
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: replayControls
+
+        RowLayout {
+            spacing: Tokens.spacing.medium
+
+            StyledRect {
+                radius: Tokens.rounding.full
+                color: Colours.palette.m3primary
+
+                implicitWidth: replayBadge.implicitWidth + Tokens.padding.medium * 2
+                implicitHeight: replayBadge.implicitHeight + Tokens.padding.large
+
+                StyledText {
+                    id: replayBadge
+
+                    anchors.centerIn: parent
+                    text: Tr.trCtx("REPLAY", "recording status")
+                    color: Colours.palette.m3onPrimary
+                    font: Tokens.font.mono.small
+                }
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                text: {
+                    if (Recorder.replaySaved)
+                        return Tr.tr("Replay saved");
+
+                    const dur = root.formatDuration(Recorder.replayDuration);
+                    if (Recorder.replayDuration > 0 && Recorder.replayElapsed < Recorder.replayDuration) {
+                        const cur = root.formatDuration(Recorder.replayElapsed);
+                        // TRANSLATORS: %1 = buffered replay duration, %2 = max replay buffer duration, e.g. 0:45 / 15:00
+                        return Tr.tr("%1 / %2").arg(cur).arg(dur);
+                    }
+                    if (Recorder.replayDuration > 0)
+                        // TRANSLATORS: %1 = replay buffer duration, e.g. 15:00
+                        return Tr.tr("Last %1").arg(dur);
+                    return Tr.tr("Replay active");
+                }
+                font: Tokens.font.body.medium
+                elide: Text.ElideRight
+            }
+
+            ButtonRow {
+                spacing: Tokens.spacing.extraSmall
+
+                IconButton {
+                    shapeMorph: true
+                    isRound: true
+                    label.animate: true
+                    icon: Recorder.replaySaved ? "check" : "save"
+                    type: IconButton.Filled
+                    font: Tokens.font.icon.medium
+                    onClicked: Recorder.saveReplay()
 
                     implicitWidth: {
                         // Ensure even size so icon is centered properly
