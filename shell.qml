@@ -60,6 +60,7 @@ ShellRoot {
     GameMode {}
     IdleInhibit {}
     JoyWakeDaemon {}
+    FocusedBoosterDaemon {}
     ExternalDevicesDaemon {}
     IdleMonitors {
         lock: lock

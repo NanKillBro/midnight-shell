@@ -88,6 +88,13 @@ class UtilitiesGameMode : public settings::ObjectNode {
     CONFIG_GLOBAL_PROPERTY(QStringList, autoEnableRegexes, {})
 };
 
+class UtilitiesVramBooster : public settings::ObjectNode {
+    CONFIG_NODE(UtilitiesVramBooster, settings::ObjectNode)
+
+    CONFIG_GLOBAL_PROPERTY(bool, enabled, false)
+    CONFIG_GLOBAL_PROPERTY(int, percentage, 100)
+};
+
 class UtilitiesConfig : public settings::ObjectNode {
     CONFIG_NODE(UtilitiesConfig, settings::ObjectNode)
 
@@ -97,6 +104,7 @@ class UtilitiesConfig : public settings::ObjectNode {
     CONFIG_SUBOBJECT(UtilitiesToasts, toasts)
     CONFIG_SUBOBJECT(UtilitiesVpn, vpn)
     CONFIG_SUBOBJECT(UtilitiesGameMode, gameMode)
+    CONFIG_SUBOBJECT(UtilitiesVramBooster, vramBooster)
     CONFIG_LIST(EntryList, quickToggles,
         DEFAULT_ARG({
             LIST_ENTRY(wifi, true),

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.Services
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -193,6 +194,39 @@ PageBase {
             stepSize: 5
             onMoved: v => {
                 root.targetConfig.general.idle.joystickTimeout = v;
+                root.targetConfig.save();
+            }
+        }
+
+        SectionHeader {
+            text: qsTr("Focused VRAM boost")
+        }
+
+        ToggleRow {
+            first: true
+            text: qsTr("Prioritize focused window VRAM")
+            subtext: FocusedBooster.available ? qsTr("Protect discrete GPU VRAM for the active app via dmem cgroups (independent of Game Mode)") : qsTr("Unavailable: requires a dmem-capable kernel and dmemcg-booster")
+            configNode: root.targetConfig.utilities.vramBooster
+            propertyName: "enabled"
+            checked: root.targetConfig.utilities.vramBooster.enabled
+            onToggled: {
+                root.targetConfig.utilities.vramBooster.enabled = checked;
+                root.targetConfig.save();
+            }
+        }
+
+        StepperRow {
+            last: true
+            label: qsTr("VRAM boost percentage")
+            subtext: qsTr("Percentage of discrete GPU VRAM to protect for the focused app")
+            configNode: root.targetConfig.utilities.vramBooster
+            propertyName: "percentage"
+            value: root.targetConfig.utilities.vramBooster.percentage
+            from: 0
+            to: 100
+            stepSize: 5
+            onMoved: v => {
+                root.targetConfig.utilities.vramBooster.percentage = v;
                 root.targetConfig.save();
             }
         }

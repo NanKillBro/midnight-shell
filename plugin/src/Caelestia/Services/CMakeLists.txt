@@ -33,6 +33,8 @@ qml_module(caelestia-services
         joywake.hpp
         externaldevices.cpp
         externaldevices.hpp
+        focusedbooster.cpp
+        focusedbooster.hpp
         discordipc.cpp
         discordipc.hpp
         networkusage.cpp
