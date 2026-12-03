@@ -37,6 +37,7 @@ that fork plus:
 | **Idle — controller wake** | Controller/joystick activity inhibits lock, display-off and suspend for a configurable hold time (default 30 s). A native evdev/udev service watches `ID_INPUT_JOYSTICK` event nodes, supports hotplug and virtual controllers (Steam Input, Sunshine), and is exposed as `general.idle.inhibitWhenJoystick` / `joystickTimeout` with controls in Nexus → Game Mode. | [`0cc892f7`](https://github.com/NanKillBro/midnight-shell/commit/0cc892f7) |
 | **Connectivity — external devices** | Nexus → Connectivity → External devices lists connected hardware and mounted storage. Connect/disconnect toasts are configurable, and composite devices retain their settled name and icon during removal. | [`c7176849`](https://github.com/NanKillBro/midnight-shell/commit/c71768490ef72bfcea5dbfdd587850b039557533) |
 | **System — updates** | Nexus → System → Updates loads saved package data only when opened, with search, System/AUR/Flatpak filters, manual refresh and terminal upgrades through Cachy-Update or Arch-Update. Missing helpers disable the actions; failed or timed-out checks preserve the previous list. | [`87661eae`](https://github.com/NanKillBro/midnight-shell/commit/87661eaee2e15f2ae37932d81e9cdfd8e6da48fd) |
+| **Performance — focused VRAM boost** | Native `dmem.low` VRAM prioritization for the focused Hyprland window (discrete GPUs via `dmem` cgroups), replacing standalone `hyprland-focused-booster`. Boosts the full cgroup ancestor chain strictly beneath `app.slice` so `uwsm`-launched apps under `app-graphical.slice` receive effective VRAM protection, reverts stored paths cleanly on focus change/exit/shutdown, and is configured via `utilities.vramBooster.{enabled,percentage}` under Nexus → Game Mode (active independently of Game Mode). | [`70df43c8`](https://github.com/NanKillBro/midnight-shell/commit/70df43c8108d5283a292b26636f8f3be6721eedd) |
 
 The "Fork Features" section below describes what dim-ghub's fork adds on top of caelestia.
 
@@ -353,6 +354,24 @@ Connect/disconnect toasts are enabled by default. Toggle **External device chang
 active. Device monitoring uses the native plugin; rebuild and install it when upgrading from a
 version without this feature.
 
+### Focused VRAM boost
+
+Open **Nexus → Game Mode → Focused VRAM boost** (or set `utilities.vramBooster.enabled` and
+`utilities.vramBooster.percentage` in `shell.json`) to protect discrete GPU VRAM (`dmem.low`) for
+the currently focused Hyprland window. This runs independently of the Game Mode toggle.
+
+Requirements:
+
+- A `dmem`-capable kernel (Linux 7.3+, `linux-cachyos`, or `linux-dmemcg`) and a discrete GPU
+  exposed in `/sys/fs/cgroup/dmem.capacity`.
+- `dmemcg-booster` (`dmemcg-booster-user.service` / `dmemcg-booster-system.service`) enabled so the
+  `dmem` controller is delegated to `app.slice`.
+- Apps running in systemd `app.slice` scopes (e.g. via `uwsm app --`, used by the shell launcher).
+
+Disable or remove standalone `hyprland-focused-booster` when enabling this feature so two daemons
+do not contend on `dmem.low`. Live status can be checked via IPC (`caelestia shell vramBooster
+activeCgroup`, `isRunning`, `isAvailable`, `devices`, `lastError`).
+
 ## Updating
 
 ### Packaged install (AUR)
@@ -428,7 +447,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > - `notifs`: `actionOnClick`, `defaultExpireTimeout`, `expire`, `fullscreen`, `fullscreenExpireTimeout`
 > - `paths`: `lyricsDir`, `wallpaperDir`
 > - `services`: `audioIncrement`, `brightnessIncrement`, `clockFormat`, `dataUnits`, `defaultPlayer`, `gpuType`, `lyricsBackend`, `maxVolume`, `playerAliases`, `sensorUnits`, `smartScheme`, `visualiserBars`, `weatherLocation`, `weatherUnits`
-> - `utilities`: `gameMode.*`, `toasts.*`, `vpn.*`
+> - `utilities`: `gameMode.*`, `toasts.*`, `vpn.*`, `vramBooster.*`
 >
 > </details>
 
@@ -1420,6 +1439,10 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
                 "general:gaps_in": 0,
                 "general:gaps_out": 0
             }
+        },
+        "vramBooster": {
+            "enabled": false,
+            "percentage": 100
         }
     },
     "winfo": {}
