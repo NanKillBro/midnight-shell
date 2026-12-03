@@ -38,6 +38,7 @@ that fork plus:
 | **Connectivity — external devices** | Nexus → Connectivity → External devices lists connected hardware and mounted storage. Connect/disconnect toasts are configurable, and composite devices retain their settled name and icon during removal. | [`c7176849`](https://github.com/NanKillBro/midnight-shell/commit/c71768490ef72bfcea5dbfdd587850b039557533) |
 | **System — updates** | Nexus → System → Updates loads saved package data only when opened, with search, System/AUR/Flatpak filters, manual refresh and terminal upgrades through Cachy-Update or Arch-Update. Missing helpers disable the actions; failed or timed-out checks preserve the previous list. | [`87661eae`](https://github.com/NanKillBro/midnight-shell/commit/87661eaee2e15f2ae37932d81e9cdfd8e6da48fd) |
 | **Performance — focused VRAM boost** | Native `dmem.low` VRAM prioritization for the focused Hyprland window (discrete GPUs via `dmem` cgroups), replacing standalone `hyprland-focused-booster`. Boosts the full cgroup ancestor chain strictly beneath `app.slice` so `uwsm`-launched apps under `app-graphical.slice` receive effective VRAM protection, reverts stored paths cleanly on focus change/exit/shutdown, and is configured via `utilities.vramBooster.{enabled,percentage}` under Nexus → Game Mode (active independently of Game Mode). | [`70df43c8`](https://github.com/NanKillBro/midnight-shell/commit/70df43c8108d5283a292b26636f8f3be6721eedd) |
+| **Utilities — screen recorder replay mode** | `Recorder` inspects `/proc/<pid>/cmdline` for `gpu-screen-recorder` instances instead of checking bare `pidof`, distinguishing replay buffers (`-r <seconds>`, e.g. from `gpu-screen-recorder-ui`) from regular recordings. When replay is active, the Utilities Screen recorder card shows a steady `REPLAY` badge and bounded buffer duration (`Last <time>` or `<cur> / <max>` while filling) instead of an unbounded `REC` timer, with a **Save** button (`SIGUSR1`, resetting the local fill counter when `-restart-replay-on-save yes` is set) and a clean **Stop** button (`SIGINT` to the replay PID). | [`eb7310a8`](https://github.com/NanKillBro/midnight-shell/commit/eb7310a82eab1d2a609097a60b8f42aa108c3c2e) |
 
 The "Fork Features" section below describes what dim-ghub's fork adds on top of caelestia.
 
@@ -371,6 +372,22 @@ Requirements:
 Disable or remove standalone `hyprland-focused-booster` when enabling this feature so two daemons
 do not contend on `dmem.low`. Live status can be checked via IPC (`caelestia shell vramBooster
 activeCgroup`, `isRunning`, `isAvailable`, `devices`, `lastError`).
+
+### Screen recorder replay mode
+
+When `gpu-screen-recorder` is running in replay mode (`-r <seconds>`, such as when started from
+`gpu-screen-recorder-ui`), the Utilities **Screen recorder** card detects the replay buffer rather
+than treating it as an unbounded recording:
+
+- Displays a steady **REPLAY** badge and the replay buffer duration (`Last 15:00` once filled, or
+  `<elapsed> / <duration>` while filling — resetting the local fill timer after a save when
+  `-restart-replay-on-save yes` is active).
+- **Save** sends `SIGUSR1` directly to the replay `gpu-screen-recorder` PID (preserving
+  `gpu-screen-recorder-ui`'s save handling) and briefly confirms with **Replay saved**.
+- **Stop** sends `SIGINT` directly to the replay PID so replay stops cleanly without killing
+  `gpu-screen-recorder-ui` or invoking `caelestia record`.
+- Regular recordings started from the shell (`caelestia record`) or externally continue to show the
+  `REC` badge, elapsed timer, and Pause/Stop controls.
 
 ## Updating
 
