@@ -34,12 +34,13 @@ that fork plus:
 | **Menus — popup offset** | Every `Menu`-based popup opened shifted right by its own width and could fall off-screen near the display edge. The four side defaults (`Menu.Right`, `Menu.Bottom`, `Menu.Top`) resolved to the inherited `Item.TransformOrigin` members instead of the component's `Side` enum, so the x binding skipped its width subtraction. Fully qualifying the defaults as `Menu.Side.*` makes menus right-align to their attach item again. | [`7984f5fb`](https://github.com/NanKillBro/midnight-shell/commit/7984f5fb) |
 | **Keep Awake — persistence** | `inhibitIdle` and `inhibitingIdleSince` moved from `RuntimeState` to `PersistentState`, so Keep Awake survives shell restarts and the utilities card keeps the correct "active since" time. | [`8dcced6e`](https://github.com/NanKillBro/midnight-shell/commit/8dcced6e) |
 | **Bad Apple — overlay removed** | The Bad Apple overlay was always mapped as a second full-screen `caelestia-drawers` layer, so Hyprland blurred two 1920x1080 surfaces whenever Transparency was enabled. The overlay, its video/controller shader code and asset, quick toggle, Nexus entries and config default are removed, cutting GPU usage and improving performance — on Intel Iris Xe at 1080p120, idle transparency cost dropped from 2.01 W to 1.12 W. | [`3a11fb02`](https://github.com/NanKillBro/midnight-shell/commit/3a11fb02) |
-| **Idle — controller wake** | Controller/joystick activity inhibits lock, display-off and suspend for a configurable hold time (default 30 s). A native evdev/udev service watches `ID_INPUT_JOYSTICK` event nodes, supports hotplug and virtual controllers (Steam Input, Sunshine), and is exposed as `general.idle.inhibitWhenJoystick` / `joystickTimeout` with controls in Nexus → Game Mode. | [`0cc892f7`](https://github.com/NanKillBro/midnight-shell/commit/0cc892f7) |
+| **Idle — controller wake** | Controller/joystick activity inhibits lock, display-off and suspend for a configurable hold time (default 30 s). A native evdev/udev service watches `ID_INPUT_JOYSTICK` event nodes, supports hotplug and virtual controllers (Steam Input, Sunshine), and is exposed as `general.idle.inhibitWhenJoystick` / `joystickTimeout` (now configured under Nexus → System → Battery). | [`0cc892f7`](https://github.com/NanKillBro/midnight-shell/commit/0cc892f7) |
 | **Connectivity — external devices** | Nexus → Connectivity → External devices lists connected hardware and mounted storage. Connect/disconnect toasts are configurable, and composite devices retain their settled name and icon during removal. | [`c7176849`](https://github.com/NanKillBro/midnight-shell/commit/c71768490ef72bfcea5dbfdd587850b039557533) |
 | **System — updates** | Nexus → System → Updates loads saved package data only when opened, with search, System/AUR/Flatpak filters, manual refresh and terminal upgrades through Cachy-Update or Arch-Update. Missing helpers disable the actions; failed or timed-out checks preserve the previous list. | [`87661eae`](https://github.com/NanKillBro/midnight-shell/commit/87661eaee2e15f2ae37932d81e9cdfd8e6da48fd) |
 | **Performance — focused VRAM boost** | Native `dmem.low` VRAM prioritization for the focused Hyprland window (discrete GPUs via `dmem` cgroups), replacing standalone `hyprland-focused-booster`. Boosts the full cgroup ancestor chain strictly beneath `app.slice` so `uwsm`-launched apps under `app-graphical.slice` receive effective VRAM protection, reverts stored paths cleanly on focus change/exit/shutdown, and is configured via `utilities.vramBooster.{enabled,percentage}` under Nexus → Game Mode (active independently of Game Mode). | [`70df43c8`](https://github.com/NanKillBro/midnight-shell/commit/70df43c8108d5283a292b26636f8f3be6721eedd) |
 | **Utilities — screen recorder replay mode** | `Recorder` inspects `/proc/<pid>/cmdline` for `gpu-screen-recorder` instances instead of checking bare `pidof`, distinguishing replay buffers (`-r <seconds>`, e.g. from `gpu-screen-recorder-ui`) from regular recordings. When replay is active, the Utilities Screen recorder card shows a steady `REPLAY` badge and bounded buffer duration (`Last <time>` or `<cur> / <max>` while filling) instead of an unbounded `REC` timer, with a **Save** button (`SIGUSR1`, resetting the local fill counter when `-restart-replay-on-save yes` is set) and a clean **Stop** button (`SIGINT` to the replay PID). | [`eb7310a8`](https://github.com/NanKillBro/midnight-shell/commit/eb7310a82eab1d2a609097a60b8f42aa108c3c2e) |
 | **Nexus — settings search** | Wired up the Nexus `"Search settings"` bar (previously a UI stub) to search across all top-level pages, sub-pages and settings with multi-word/fuzzy ranking, `developerMode` gating, direct deep sub-page navigation (`navigateTo` + `StackPage` stack reset), keyboard controls (`Up`/`Down`/`Enter`/`Esc`), and App Launcher-style animated result transitions (`VerticalFadeListView` + diffed `ListModel`). | [`e393b625`](https://github.com/NanKillBro/midnight-shell/commit/e393b6252d4b8e3e9f8e16bdce07c710e0aafdd3) |
+| **System — battery settings** | Added a top-level **Battery** tab under Nexus → System (`BatteryPage.qml`, `batteryhelpers.js`) showing a taskbar-style battery status card (icon, level, charging state, time remaining, energy/rate/health, and thermal/lap degradation warnings), a live `PowerProfiles` slider (adapting to 2 or 3 stops with profile-hold info), deduplicated Bluetooth + UPower accessory batteries, and live `general.idle` screen-off, sleep, sleep-action, lock, audio/charging keep-awake, and controller keep-awake controls (moved from Game Mode). | [`1fa173af`](https://github.com/NanKillBro/midnight-shell/commit/1fa173af244758bd10e30e9b8d1b3bf90ecc486b) |
 
 The "Fork Features" section below describes what dim-ghub's fork adds on top of caelestia.
 
@@ -402,6 +403,25 @@ and individual settings across all sections:
   navigation intact.
 - Supports keyboard navigation (`Up` / `Down` to move selection, `Enter` to open, `Esc` to clear the
   search query first before closing Nexus) with smooth App Launcher-style list transitions.
+
+### Nexus battery settings
+
+Open **Nexus → System → Battery** to manage power, accessories, and idle behaviour in one place:
+
+- **Battery status**: displays a dynamic battery icon matching the taskbar, charge percentage,
+  charging/discharging status, estimated time remaining or until full, energy/power-rate/health
+  readouts when reported by `UPower`, and thermal/lap performance degradation warnings.
+- **Power profile slider**: switch between **Power Saver**, **Balanced**, and **Performance**
+  (adapting to two stops when `PowerProfiles.hasPerformanceProfile` is false) via drag, scroll, or
+  clicking stop labels, synced live with `power-profiles-daemon` and the taskbar popout.
+- **Accessory batteries**: lists battery levels for connected Bluetooth devices and wireless UPower
+  peripherals (mice, keyboards, headsets, controllers) with MAC/name deduplication so Bluetooth
+  devices reported by both BlueZ and UPower appear once.
+- **Screen & sleep**: edits `general.idle` in `~/.config/caelestia/shell.json` live (no Hyprland
+  config changes needed) for **Turn off display**, **Sleep**, **Sleep action**
+  (`suspendThenHibernate` / `suspend` / `hibernate`), **Lock screen**, **Lock before sleep**,
+  **Keep awake while playing audio**, **Keep awake while charging**, and **Controller keeps awake**
+  / **Controller hold time** (moved from Game Mode).
 
 ## Updating
 
