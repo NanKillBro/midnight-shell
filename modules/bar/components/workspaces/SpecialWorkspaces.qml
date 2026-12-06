@@ -15,7 +15,7 @@ Item {
 
     required property ShellScreen screen
     readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
-    readonly property string activeSpecial: monitor?.lastIpcObject.specialWorkspace?.name ?? ""
+    readonly property string activeSpecial: Hypr.specialWorkspaceFor(monitor)?.address ?? ""
 
     readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
@@ -106,11 +106,11 @@ Item {
 
         orientation: isHorizontal ? ListView.Horizontal : ListView.Vertical
 
-        currentIndex: model.values.findIndex(w => w.name === root.activeSpecial)
-        onCurrentIndexChanged: currentIndex = Qt.binding(() => model.values.findIndex(w => w.name === root.activeSpecial))
+        currentIndex: model.values.findIndex(w => w.address === root.activeSpecial)
+        onCurrentIndexChanged: currentIndex = Qt.binding(() => model.values.findIndex(w => w.address === root.activeSpecial))
 
         model: ScriptModel {
-            values: Hypr.workspaces.values.filter(w => w.name.startsWith("special:") && w.monitor === root.monitor)
+            values: Hypr.workspaces.values.filter(w => Hypr.isSpecialWorkspace(w) && w.monitor === root.monitor)
         }
 
         preferredHighlightBegin: 0
@@ -278,9 +278,9 @@ Item {
 
             const ws = view.itemAt(event.x, event.y) as SpecialWsDelegate;
             if (ws?.modelData)
-                Hypr.dispatch(Hypr.usingLua ? `hl.dsp.workspace.toggle_special("${ws.modelData.name.slice(8)}")` : `togglespecialworkspace ${ws.modelData.name.slice(8)}`);
+                Hypr.toggleSpecial(ws.modelData.name);
             else
-                Hypr.dispatch(Hypr.usingLua ? 'hl.dsp.workspace.toggle_special("special")' : "togglespecialworkspace special");
+                Hypr.toggleSpecial("special");
         }
     }
 
@@ -418,7 +418,7 @@ Item {
                 Repeater {
                     model: ScriptModel {
                         values: {
-                            const windows = Hypr.toplevelsForWs(ws.modelData.name);
+                            const windows = Hypr.toplevelsForWs(ws.modelData.address);
                             const maxIcons = root.Config.bar.workspaces.maxWindowIcons;
                             return maxIcons > 0 ? windows.slice(0, maxIcons) : windows;
                         }
@@ -462,7 +462,7 @@ Item {
                 Repeater {
                     model: ScriptModel {
                         values: {
-                            const windows = Hypr.toplevelsForWs(ws.modelData.name);
+                            const windows = Hypr.toplevelsForWs(ws.modelData.address);
                             const maxIcons = root.Config.bar.workspaces.maxWindowIcons;
                             return maxIcons > 0 ? windows.slice(0, maxIcons) : windows;
                         }

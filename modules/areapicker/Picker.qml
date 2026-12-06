@@ -39,12 +39,11 @@ MouseArea {
         if (!mon)
             return [];
 
-        const special = mon.lastIpcObject?.specialWorkspace;
-        const ws = special?.name ? special.name : mon.activeWorkspace?.id;
-        if (ws === undefined)
+        const wsAddress = Hypr.specialWorkspaceFor(mon)?.address ?? mon.activeWorkspace?.address;
+        if (!wsAddress)
             return [];
 
-        return Hypr.toplevelsForWs(ws).sort((a, b) => {
+        return Hypr.toplevelsForWs(wsAddress).sort((a, b) => {
             // Pinned first, then fullscreen, then floating, then any other
             const ac = a?.lastIpcObject;
             const bc = b?.lastIpcObject;

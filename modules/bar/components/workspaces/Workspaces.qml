@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Caelestia.Config
 import qs.components
 import qs.services
@@ -14,13 +15,17 @@ ClipRect {
     required property ShellScreen screen
     required property bool fullscreen
 
-    readonly property bool onSpecial: (Hypr.monitorFor(screen))?.lastIpcObject.specialWorkspace?.name !== ""
-    readonly property int activeWsId: (Hypr.monitorFor(screen).activeWorkspace?.id ?? 1)
+    readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
+    readonly property bool onSpecial: !!Hypr.specialWorkspaceFor(monitor)
+    readonly property int activeWsId: Math.max(1, Number(monitor?.activeWorkspace?.address) || 1)
 
     readonly property var occupied: {
         const occ = {};
-        for (const ws of Hypr.workspaces.values)
-            occ[ws.id] = ws.lastIpcObject.windows > 0;
+        for (const ws of Hypr.workspaces.values) {
+            const num = Number(ws.address);
+            if (Number.isInteger(num) && num > 0)
+                occ[num] = ws.lastIpcObject.windows > 0;
+        }
         return occ;
     }
     readonly property int groupOffset: Math.floor((activeWsId - 1) / Config.bar.workspaces.shown) * Config.bar.workspaces.shown
@@ -105,10 +110,10 @@ ClipRect {
                 const ws = (layout.childAt(event.x, event.y) as Workspace)?.ws;
                 if (!ws)
                     return;
-                if (Hypr.activeWsId !== ws)
-                    Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ workspace = "${ws}" })` : `workspace ${ws}`);
+                if (Hypr.focusedWorkspace?.address !== String(ws))
+                    Hypr.focusWorkspace(ws);
                 else
-                    Hypr.dispatch(Hypr.usingLua ? 'hl.dsp.workspace.toggle_special("special")' : "togglespecialworkspace special");
+                    Hypr.toggleSpecial("special");
             }
         }
 

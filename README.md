@@ -865,7 +865,8 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "enabled": false,
             "renderer": "gpu",
             "rounding": 1,
-            "spacing": 1
+            "spacing": 1,
+            "centerGap": 0.2
         },
         "wallpaperEnabled": true
     },

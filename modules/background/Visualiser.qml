@@ -81,6 +81,7 @@ Item {
                     secondaryColor: Qt.alpha(Colours.palette.m3inversePrimary, 0.7)
                     rounding: Tokens.rounding.medium * Config.background.visualiser.rounding
                     spacing: Tokens.spacing.extraSmall * Config.background.visualiser.spacing
+                    centerGap: Config.background.visualiser.centerGap
                     animationDuration: Tokens.anim.durations.expressiveDefaultEffects
 
                     Behavior on anchors.leftMargin {
@@ -144,6 +145,7 @@ Item {
                     property int barCount: bars.displayValues.length
                     property real rounding: bars.rounding
                     property real spacing: bars.spacing
+                    property real centerGap: bars.centerGap
                     property color primaryColor: bars.primaryColor
                     property color secondaryColor: bars.secondaryColor
                     property real dpr: root.screen.devicePixelRatio

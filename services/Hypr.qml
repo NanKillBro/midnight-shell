@@ -14,19 +14,19 @@ Singleton {
     readonly property var toplevels: Hyprland.toplevels
     readonly property var workspaces: Hyprland.workspaces
     readonly property var monitors: Hyprland.monitors
-    readonly property bool usingLua: Hyprland.usingLua
+    readonly property bool usingLua: true
 
+    readonly property HyprlandWorkspace focusedWorkspace: Hyprland.focusedWorkspace
+    readonly property HyprlandMonitor focusedMonitor: Hyprland.focusedMonitor
+    readonly property int activeWsNumber: Math.max(0, Number(focusedWorkspace?.address) || 0)
     readonly property HyprlandToplevel activeToplevel: {
         const t = Hyprland.activeToplevel;
         if (!t)
             return null;
-        if (t.workspace?.name.startsWith("special:"))
-            return Hyprland.focusedMonitor?.lastIpcObject.specialWorkspace.name === t.workspace.name ? t : null;
-        return Hyprland.focusedWorkspace?.toplevels.values.length > 0 ? t : null;
+        if (isSpecialWorkspace(t.workspace))
+            return focusedSpecialWorkspace?.address === t.workspace.address ? t : null;
+        return focusedWorkspace?.toplevels.values.length > 0 ? t : null;
     }
-    readonly property HyprlandWorkspace focusedWorkspace: Hyprland.focusedWorkspace
-    readonly property HyprlandMonitor focusedMonitor: Hyprland.focusedMonitor
-    readonly property int activeWsId: focusedWorkspace?.id ?? 1
 
     readonly property HyprKeyboard keyboard: extras.devices.keyboards.find(kb => kb.main) ?? null
     readonly property bool capsLock: keyboard?.capsLock ?? false
@@ -40,7 +40,8 @@ Singleton {
     readonly property alias options: extras.options
     readonly property alias devices: extras.devices
 
-    property string lastSpecialWorkspace: ""
+    readonly property HyprlandWorkspace focusedSpecialWorkspace: specialWorkspaceFor(focusedMonitor)
+    property HyprlandWorkspace lastSpecialWorkspace
 
     signal configReloaded
 
@@ -48,35 +49,50 @@ Singleton {
         Hyprland.dispatch(request);
     }
 
+    function workspaceByAddress(ws: string): HyprlandWorkspace {
+        return ws ? workspaces.values.find(w => w.address === ws) ?? null : null;
+    }
+
+    function isSpecialWorkspace(ws: HyprlandWorkspace): bool {
+        return ws?.lastIpcObject.type === "special";
+    }
+
+    function specialWorkspaceFor(mon: HyprlandMonitor): HyprlandWorkspace {
+        return workspaceByAddress(mon?.lastIpcObject.specialWorkspace?.address ?? "");
+    }
+
+    // Defensive escaping since Hyprland doesn't perform sanitization
+    function luaString(value: string): string {
+        return '"' + value.replace(/[\x00-\x1f\\"]/g, c => "\\" + c.charCodeAt(0).toString().padStart(3, "0")) + '"';
+    }
+
     function focusWorkspace(ws: var): void {
-        dispatch(usingLua ? `hl.dsp.focus({ workspace = "${ws}" })` : `workspace ${ws}`);
+        dispatch(`hl.dsp.focus({ workspace = ${luaString(String(ws))} })`);
     }
 
     function toggleSpecial(name: string): void {
-        dispatch(usingLua ? `hl.dsp.workspace.toggle_special("${name}")` : `togglespecialworkspace ${name}`);
+        dispatch(`hl.dsp.workspace.toggle_special(${luaString(trimWsName(name))})`);
     }
 
     function cycleSpecialWorkspace(direction: string): void {
-        const openSpecials = workspaces.values.filter(w => w.name.startsWith("special:") && w.lastIpcObject.windows > 0);
+        const openSpecials = workspaces.values.filter(w => isSpecialWorkspace(w) && w.lastIpcObject.windows > 0);
 
         if (openSpecials.length === 0)
             return;
 
-        const activeSpecial = focusedMonitor.lastIpcObject.specialWorkspace.name ?? "";
+        const activeSpecial = focusedSpecialWorkspace?.address;
 
         if (!activeSpecial) {
-            if (lastSpecialWorkspace) {
-                const workspace = workspaces.values.find(w => w.name === lastSpecialWorkspace);
-                if (workspace && workspace.lastIpcObject.windows > 0) {
-                    focusWorkspace(lastSpecialWorkspace);
-                    return;
-                }
+            if (lastSpecialWorkspace && lastSpecialWorkspace.lastIpcObject.windows > 0) {
+                focusWorkspace(lastSpecialWorkspace.name);
+                return;
             }
+
             focusWorkspace(openSpecials[0].name);
             return;
         }
 
-        const currentIndex = openSpecials.findIndex(w => w.name === activeSpecial);
+        const currentIndex = openSpecials.findIndex(w => w.address === activeSpecial);
         let nextIndex = 0;
 
         if (currentIndex !== -1) {
@@ -89,10 +105,6 @@ Singleton {
         focusWorkspace(openSpecials[nextIndex].name);
     }
 
-    function monitorNames(): list<string> {
-        return monitors.values.map(e => e.name);
-    }
-
     function monitorFor(screen: ShellScreen): HyprlandMonitor {
         return Hyprland.monitorFor(screen);
     }
@@ -102,7 +114,8 @@ Singleton {
     }
 
     function toplevelsForWs(ws: var, ignoredTags = []): list<HyprlandToplevel> {
-        return toplevels.values.filter(t => t.workspace && (typeof ws === "string" ? t.workspace.name === ws : t.workspace.id === ws) && !isToplevelIgnored(t, ignoredTags));
+        const addr = ws !== undefined && ws !== null ? String(ws) : "";
+        return addr ? toplevels.values.filter(t => t.workspace?.address === addr && !isToplevelIgnored(t, ignoredTags)) : [];
     }
 
     function isToplevelIgnored(toplevel: HyprlandToplevel, ignoredTags = []): bool {
@@ -114,14 +127,13 @@ Singleton {
     }
 
     function reloadDynamicConfs(): void {
-        if (usingLua) {
-            extras.batchMessage(['eval hl.bind("Caps_Lock", hl.dsp.global("caelestia:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })', 'eval hl.bind("Num_Lock", hl.dsp.global("caelestia:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })', 'eval hl.bind("code:66", hl.dsp.global("caelestia:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })']);
-        } else {
-            extras.batchMessage(["keyword bindlni ,Caps_Lock,global,caelestia:refreshDevices", "keyword bindlni ,Num_Lock,global,caelestia:refreshDevices", "keyword bindlni ,code:66,global,caelestia:refreshDevices"]);
-        }
+        extras.batchMessage(['eval hl.bind("Caps_Lock", hl.dsp.global("caelestia:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })', 'eval hl.bind("Num_Lock", hl.dsp.global("caelestia:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })', 'eval hl.bind("code:66", hl.dsp.global("caelestia:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })']);
     }
 
-    onUsingLuaChanged: reloadDynamicConfs()
+    onFocusedSpecialWorkspaceChanged: {
+        if (focusedSpecialWorkspace)
+            lastSpecialWorkspace = focusedSpecialWorkspace;
+    }
     Component.onCompleted: reloadDynamicConfs()
 
     Connections {
@@ -149,18 +161,6 @@ Singleton {
         }
 
         target: Hyprland
-    }
-
-    Connections {
-        function onLastIpcObjectChanged(): void {
-            const specialName = root.focusedMonitor.lastIpcObject.specialWorkspace.name;
-
-            if (specialName && specialName.startsWith("special:")) {
-                root.lastSpecialWorkspace = specialName;
-            }
-        }
-
-        target: root.focusedMonitor
     }
 
     FileView {
@@ -206,7 +206,7 @@ Singleton {
         }
 
         function listSpecialWorkspaces(): string {
-            return root.workspaces.values.filter(w => w.name.startsWith("special:") && w.lastIpcObject.windows > 0).map(w => w.name).join("\n");
+            return root.workspaces.values.filter(w => root.isSpecialWorkspace(w) && w.lastIpcObject.windows > 0).map(w => w.name).join("\n");
         }
 
         target: "hypr"
@@ -223,7 +223,5 @@ Singleton {
 
     HyprExtras {
         id: extras
-
-        usingLua: Hyprland.usingLua
     }
 }

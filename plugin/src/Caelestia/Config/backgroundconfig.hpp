@@ -46,6 +46,7 @@ class BackgroundVisualiser : public settings::ObjectNode {
     CONFIG_PROPERTY(QString, renderer, QStringLiteral("gpu"))
     CONFIG_PROPERTY(qreal, rounding, 1)
     CONFIG_PROPERTY(qreal, spacing, 1)
+    CONFIG_PROPERTY(qreal, centerGap, 0.2)
 };
 
 class DesktopLyricsBackground : public settings::ObjectNode {
