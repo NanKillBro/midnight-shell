@@ -64,6 +64,12 @@ QtObject {
 
         // System
         {
+            label: Tr.tr("Battery"),
+            icon: "battery_full",
+            description: Tr.tr("Power profile, accessories, sleep & display"),
+            category: "system"
+        },
+        {
             label: Tr.tr("Updates"),
             icon: "update",
             description: Tr.tr("System updates"),

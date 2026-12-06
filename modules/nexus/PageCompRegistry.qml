@@ -154,6 +154,14 @@ QtObject {
 
         // System
         Component {
+            // Battery
+            StackPage {
+                Component {
+                    BatteryPage {}
+                }
+            }
+        },
+        Component {
             StackPage {
                 Component {
                     UpdatesPage {}
