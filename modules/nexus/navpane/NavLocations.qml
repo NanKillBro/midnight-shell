@@ -140,7 +140,7 @@ VerticalFadeFlickable {
                     bottomLeftRadius: parent.bottomLeftRadius
                     bottomRightRadius: parent.bottomRightRadius
 
-                    onClicked: root.nState.currentPageIdx = item.modelData.originalIndex
+                    onClicked: root.nState.navigateTo(item.modelData.originalIndex, [])
                 }
 
                 RowLayout {

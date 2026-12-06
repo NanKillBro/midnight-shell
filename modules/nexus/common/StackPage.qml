@@ -10,6 +10,7 @@ StackView {
     required property NexusState nState
     default property list<Component> pages
     readonly property int animMovement: Tokens.padding.extraExtraLarge * 2
+    property int _ownerPageIdx: -1
 
     function openSubPage(idx: int, immediate: bool): void {
         const page = pages[idx];
@@ -26,6 +27,7 @@ StackView {
     clip: busy
 
     Component.onCompleted: {
+        _ownerPageIdx = nState.currentPageIdx;
         openSubPage(0, true);
         for (const page of nState.subPageIdxStack)
             openSubPage(page, true);
@@ -115,6 +117,15 @@ StackView {
                 return;
             }
             root.pop();
+        }
+
+        function onSubPageStackReset(stack: list<int>): void {
+            if (root._ownerPageIdx !== root.nState.currentPageIdx)
+                return;
+            while (root.depth > 1)
+                root.pop(null, StackView.Immediate);
+            for (const page of stack)
+                root.openSubPage(page, true);
         }
 
         target: root.nState
