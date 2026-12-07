@@ -211,6 +211,18 @@ PageBase {
         }
 
         ToggleRow {
+            text: qsTr("Bluetooth device changes")
+            subtext: qsTr("Show toasts when Bluetooth devices connect or disconnect")
+            configNode: root.targetConfig.utilities.toasts
+            propertyName: "bluetoothDeviceChanged"
+            checked: root.targetConfig.utilities.toasts.bluetoothDeviceChanged
+            onToggled: {
+                root.targetConfig.utilities.toasts.bluetoothDeviceChanged = checked;
+                root.targetConfig.save();
+            }
+        }
+
+        ToggleRow {
             text: qsTr("Game mode changes")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "gameModeChanged"

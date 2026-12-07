@@ -28,6 +28,7 @@ class UtilitiesToasts : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, vpnChanged, true)
     CONFIG_PROPERTY(bool, nowPlaying, false)
     CONFIG_PROPERTY(bool, externalDeviceChanged, true)
+    CONFIG_PROPERTY(bool, bluetoothDeviceChanged, true)
     CONFIG_GLOBAL_PROPERTY(bool, transparency, false)
     CONFIG_GLOBAL_PROPERTY(qreal, transparencyBase, 0.85)
 };

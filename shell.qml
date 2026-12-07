@@ -62,6 +62,7 @@ ShellRoot {
     JoyWakeDaemon {}
     FocusedBoosterDaemon {}
     ExternalDevicesDaemon {}
+    BluetoothDaemon {}
     IdleMonitors {
         lock: lock
     }

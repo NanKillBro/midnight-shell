@@ -552,7 +552,7 @@ QtObject {
             icon: "notifications",
             label: Tr.tr("Notifications"),
             description: Tr.tr("Notifications, toasts, timeouts, transparency and toast events"),
-            keywords: "notifications toasts fullscreen expire popup charging external device game mode dnd now playing"
+            keywords: "notifications toasts fullscreen expire popup charging external device bluetooth game mode dnd now playing"
         },
         {
             pageIdx: 13,
