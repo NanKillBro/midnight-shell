@@ -41,6 +41,7 @@ that fork plus:
 | **Utilities — screen recorder replay mode** | `Recorder` inspects `/proc/<pid>/cmdline` for `gpu-screen-recorder` instances instead of checking bare `pidof`, distinguishing replay buffers (`-r <seconds>`, e.g. from `gpu-screen-recorder-ui`) from regular recordings. When replay is active, the Utilities Screen recorder card shows a steady `REPLAY` badge and bounded buffer duration (`Last <time>` or `<cur> / <max>` while filling) instead of an unbounded `REC` timer, with a **Save** button (`SIGUSR1`, resetting the local fill counter when `-restart-replay-on-save yes` is set) and a clean **Stop** button (`SIGINT` to the replay PID). | [`eb7310a8`](https://github.com/NanKillBro/midnight-shell/commit/eb7310a82eab1d2a609097a60b8f42aa108c3c2e) |
 | **Nexus — settings search** | Wired up the Nexus `"Search settings"` bar (previously a UI stub) to search across all top-level pages, sub-pages and settings with multi-word/fuzzy ranking, `developerMode` gating, direct deep sub-page navigation (`navigateTo` + `StackPage` stack reset), keyboard controls (`Up`/`Down`/`Enter`/`Esc`), and App Launcher-style animated result transitions (`VerticalFadeListView` + diffed `ListModel`). | [`e393b625`](https://github.com/NanKillBro/midnight-shell/commit/e393b6252d4b8e3e9f8e16bdce07c710e0aafdd3) |
 | **System — battery settings** | Added a top-level **Battery** tab under Nexus → System (`BatteryPage.qml`, `batteryhelpers.js`) showing a taskbar-style battery status card (icon, level, charging state, time remaining, energy/rate/health, and thermal/lap degradation warnings), a live `PowerProfiles` slider (adapting to 2 or 3 stops with profile-hold info), deduplicated Bluetooth + UPower accessory batteries, and live `general.idle` screen-off, sleep, sleep-action, lock, audio/charging keep-awake, and controller keep-awake controls (moved from Game Mode). | [`1fa173af`](https://github.com/NanKillBro/midnight-shell/commit/1fa173af244758bd10e30e9b8d1b3bf90ecc486b) |
+| **Connectivity — Bluetooth toasts** | Added `BluetoothDaemon` for Bluetooth device connect and disconnect toasts (showing device icon and reported battery level after a 400 ms settle delay, suppressing already-connected startup devices and transient pairing states), gamepad icon matching in `Icons.getBluetoothIcon()`, and the `utilities.toasts.bluetoothDeviceChanged` toggle under Nexus → Services → Notifications → Toast events. | [`bf26f25a`](https://github.com/NanKillBro/midnight-shell/commit/bf26f25abb3535813ff4a707d729d90f00710eec) |
 
 The "Fork Features" section below describes what dim-ghub's fork adds on top of caelestia.
 
@@ -1449,6 +1450,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "toasts": {
             "audioInputChanged": true,
             "audioOutputChanged": true,
+            "bluetoothDeviceChanged": true,
             "capsLockChanged": true,
             "chargingChanged": true,
             "configLoaded": true,
