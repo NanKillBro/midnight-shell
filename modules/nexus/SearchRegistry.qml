@@ -10,19 +10,20 @@ QtObject {
             0: "wallpaper style theme dark light colours colors transparency bezel islands",
             1: "background desktop clock lyrics visualiser visualizer shimeji",
             2: "tokens rounding spacing padding font sizes developer",
-            3: "network wifi wi-fi ethernet vpn internet connection",
-            4: "bluetooth connected devices pairing audio headset mouse keyboard",
-            5: "external devices usb hardware storage drives peripherals",
-            6: "audio sound volume sfx effects microphone speaker mute",
-            7: "battery power profile saver balanced performance charging accessories bluetooth sleep suspend hibernate display dpms screen timeout idle lock controller gamepad joystick joywake",
-            8: "updates system packages pacman aur flatpak cachy upgrade",
-            9: "plugins extensions modules",
-            10: "panels dashboard taskbar bar launcher sidebar utilities dock",
-            11: "apps applications default browser terminal editor favourites hidden",
-            12: "hyprland window manager variables keybinds shortcuts user config lua",
-            13: "services polling lyrics game mode notifications toasts discord pip quick share vram",
-            14: "language region locale weather temperature units clock format 12h 24h",
-            15: "about system info hostname distro kernel firmware credits developer mode"
+            3: "display monitor screen resolution refresh rate hz scale orientation rotate position layout mirror vrr adaptive sync freesync gsync hdr 10-bit bitdepth colour color space direct scanout tearing xwayland",
+            4: "network wifi wi-fi ethernet vpn internet connection",
+            5: "bluetooth connected devices pairing audio headset mouse keyboard",
+            6: "external devices usb hardware storage drives peripherals",
+            7: "audio sound volume sfx effects microphone speaker mute",
+            8: "battery power profile saver balanced performance charging accessories bluetooth sleep suspend hibernate display dpms screen timeout idle lock controller gamepad joystick joywake",
+            9: "updates system packages pacman aur flatpak cachy upgrade",
+            10: "plugins extensions modules",
+            11: "panels dashboard taskbar bar launcher sidebar utilities dock",
+            12: "apps applications default browser terminal editor favourites hidden",
+            13: "hyprland window manager variables keybinds shortcuts user config lua",
+            14: "services polling lyrics game mode notifications toasts discord pip quick share vram",
+            15: "language region locale weather temperature units clock format 12h 24h",
+            16: "about system info hostname distro kernel firmware credits developer mode"
         })
 
     readonly property list<var> extraEntries: [
@@ -186,9 +187,56 @@ QtObject {
             keywords: "launcher grid notifications osd volume sliders popouts panels"
         },
 
-        // 3: Network
+        // 3: Display
         {
             pageIdx: 3,
+            subPages: [],
+            kind: "setting",
+            icon: "aspect_ratio",
+            label: Tr.tr("Resolution & refresh rate"),
+            description: Tr.tr("Per-monitor resolution, refresh rate, scale and orientation"),
+            keywords: "display monitor resolution refresh rate hz scale scaling orientation rotate portrait landscape"
+        },
+        {
+            pageIdx: 3,
+            subPages: [],
+            kind: "setting",
+            icon: "view_quilt",
+            label: Tr.tr("Display arrangement"),
+            description: Tr.tr("Drag monitors to reposition, enable, disable or mirror outputs"),
+            keywords: "monitor position layout arrangement multi-monitor mirror disable output"
+        },
+        {
+            pageIdx: 3,
+            subPages: [],
+            kind: "setting",
+            icon: "sync",
+            label: Tr.tr("Adaptive Sync (VRR)"),
+            description: Tr.tr("Per-monitor and global variable refresh rate settings"),
+            keywords: "vrr adaptive sync freesync gsync variable refresh rate gaming"
+        },
+        {
+            pageIdx: 3,
+            subPages: [],
+            kind: "setting",
+            icon: "hdr_on",
+            label: Tr.tr("HDR & colour depth"),
+            description: Tr.tr("High Dynamic Range, 10-bit colour, colour spaces and SDR tuning"),
+            keywords: "hdr 10-bit bitdepth color colour space srgb wide bt2020 dci-p3 sdr brightness saturation eotf"
+        },
+        {
+            pageIdx: 3,
+            subPages: [],
+            kind: "setting",
+            icon: "tune",
+            label: Tr.tr("Advanced rendering"),
+            description: Tr.tr("Direct scanout, screen tearing, Auto-HDR, XWayland scaling and hardware cursors"),
+            keywords: "direct scanout allow tearing auto-hdr xwayland force zero scaling hardware cursor dpms wake content type"
+        },
+
+        // 4: Network
+        {
+            pageIdx: 4,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Wi-Fi"),
@@ -196,7 +244,7 @@ QtObject {
             keywords: "wifi wireless wlan network"
         },
         {
-            pageIdx: 3,
+            pageIdx: 4,
             subPages: [],
             kind: "setting",
             label: Tr.tr("VPN"),
@@ -204,7 +252,7 @@ QtObject {
             keywords: "vpn wireguard openvpn proxy tunnel"
         },
         {
-            pageIdx: 3,
+            pageIdx: 4,
             subPages: [5],
             kind: "subpage",
             label: Tr.tr("All networks"),
@@ -212,7 +260,7 @@ QtObject {
             keywords: "wifi scan nearby networks"
         },
         {
-            pageIdx: 3,
+            pageIdx: 4,
             subPages: [6],
             kind: "subpage",
             label: Tr.tr("Saved networks"),
@@ -220,7 +268,7 @@ QtObject {
             keywords: "wifi known profiles credentials forget"
         },
         {
-            pageIdx: 3,
+            pageIdx: 4,
             subPages: [2],
             kind: "subpage",
             label: Tr.tr("Add network"),
@@ -228,7 +276,7 @@ QtObject {
             keywords: "hidden ssid wpa wpa2 wpa3 manual wifi"
         },
         {
-            pageIdx: 3,
+            pageIdx: 4,
             subPages: [4],
             kind: "subpage",
             label: Tr.tr("Add provider"),
@@ -236,9 +284,9 @@ QtObject {
             keywords: "vpn add provider setup"
         },
 
-        // 4: Connected devices
+        // 5: Connected devices
         {
-            pageIdx: 4,
+            pageIdx: 5,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Bluetooth"),
@@ -246,7 +294,7 @@ QtObject {
             keywords: "bluetooth discoverable pairable wireless devices"
         },
         {
-            pageIdx: 4,
+            pageIdx: 5,
             subPages: [2],
             kind: "subpage",
             icon: "bluetooth_searching",
@@ -255,9 +303,9 @@ QtObject {
             keywords: "bluetooth scan pair connect new device"
         },
 
-        // 5: External devices
+        // 6: External devices
         {
-            pageIdx: 5,
+            pageIdx: 6,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Connected hardware"),
@@ -265,9 +313,9 @@ QtObject {
             keywords: "usb storage drives mouse keyboard controller udev"
         },
 
-        // 6: Audio
+        // 7: Audio
         {
-            pageIdx: 6,
+            pageIdx: 7,
             subPages: [1],
             kind: "subpage",
             label: Tr.tr("App volumes"),
@@ -275,7 +323,7 @@ QtObject {
             keywords: "per app mixer stream volume mute audio"
         },
         {
-            pageIdx: 6,
+            pageIdx: 7,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Sound effects"),
@@ -283,7 +331,7 @@ QtObject {
             keywords: "sfx camera click charging volume tick screen lock unlock low battery record"
         },
         {
-            pageIdx: 6,
+            pageIdx: 7,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Notification silencing"),
@@ -291,9 +339,9 @@ QtObject {
             keywords: "mute silence notification audio apps"
         },
 
-        // 7: Battery
+        // 8: Battery
         {
-            pageIdx: 7,
+            pageIdx: 8,
             subPages: [],
             kind: "setting",
             icon: "speed",
@@ -302,7 +350,7 @@ QtObject {
             keywords: "power profile saver balanced performance mode cpu battery"
         },
         {
-            pageIdx: 7,
+            pageIdx: 8,
             subPages: [],
             kind: "setting",
             icon: "bluetooth_connected",
@@ -311,7 +359,7 @@ QtObject {
             keywords: "accessories peripheral bluetooth mouse keyboard headphones controller battery"
         },
         {
-            pageIdx: 7,
+            pageIdx: 8,
             subPages: [],
             kind: "setting",
             icon: "bedtime",
@@ -320,7 +368,7 @@ QtObject {
             keywords: "screen off display dpms sleep suspend hibernate lock timeout timer idle charging audio controller gamepad"
         },
         {
-            pageIdx: 7,
+            pageIdx: 8,
             subPages: [],
             kind: "setting",
             icon: "sports_esports",
@@ -329,9 +377,9 @@ QtObject {
             keywords: "controller gamepad joystick joywake idle awake sleep hold time"
         },
 
-        // 8: Updates
+        // 9: Updates
         {
-            pageIdx: 8,
+            pageIdx: 9,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Install updates"),
@@ -339,9 +387,9 @@ QtObject {
             keywords: "cachy-update arch-update pacman aur flatpak packages upgrade"
         },
 
-        // 10: Panels
+        // 11: Panels
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [1],
             kind: "subpage",
             icon: "dashboard",
@@ -350,7 +398,7 @@ QtObject {
             keywords: "dashboard tabs media performance weather terminal profile picture lock screen cpu gpu memory battery"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [2],
             kind: "subpage",
             icon: "dock_to_bottom",
@@ -359,7 +407,7 @@ QtObject {
             keywords: "bar top bottom left right persistent hover scroll volume brightness"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [2, 6],
             kind: "subpage",
             icon: "view_column",
@@ -369,7 +417,7 @@ QtObject {
             keywords: "bar layout entries reorder sections components"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [2, 7],
             kind: "subpage",
             icon: "workspaces",
@@ -379,7 +427,7 @@ QtObject {
             keywords: "bar workspaces active trail occupied icons special"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [2, 8],
             kind: "subpage",
             icon: "web_asset",
@@ -389,7 +437,7 @@ QtObject {
             keywords: "bar window title compact inverted hover"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [2, 9],
             kind: "subpage",
             icon: "apps",
@@ -399,7 +447,7 @@ QtObject {
             keywords: "system tray icons recolour compact"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [2, 10],
             kind: "subpage",
             icon: "tune",
@@ -409,7 +457,7 @@ QtObject {
             keywords: "bar status icons battery network bluetooth hover"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [2, 11],
             kind: "subpage",
             icon: "schedule",
@@ -419,7 +467,7 @@ QtObject {
             keywords: "bar clock date seconds calendar hover popout"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [2, 12],
             kind: "subpage",
             icon: "dock_to_bottom",
@@ -429,7 +477,7 @@ QtObject {
             keywords: "dock macos bar icons center"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [2, 13],
             kind: "subpage",
             icon: "code",
@@ -439,7 +487,7 @@ QtObject {
             keywords: "github bar notifications widget"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [2, 14],
             kind: "subpage",
             icon: "music_note",
@@ -449,7 +497,7 @@ QtObject {
             keywords: "spotify media bar visualizer music player"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [3],
             kind: "subpage",
             icon: "search",
@@ -458,7 +506,7 @@ QtObject {
             keywords: "launcher fuzzy search apps actions schemes variants wallpapers vim"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [4],
             kind: "subpage",
             icon: "side_navigation",
@@ -467,7 +515,7 @@ QtObject {
             keywords: "sidebar news ai assistant openrouter openclaw tool usage"
         },
         {
-            pageIdx: 10,
+            pageIdx: 11,
             subPages: [5],
             kind: "subpage",
             icon: "widgets",
@@ -476,9 +524,9 @@ QtObject {
             keywords: "utilities keep awake screen recorder quick toggles dnd vpn screenshot"
         },
 
-        // 11: Apps
+        // 12: Apps
         {
-            pageIdx: 11,
+            pageIdx: 12,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Default applications"),
@@ -486,7 +534,7 @@ QtObject {
             keywords: "default apps terminal browser editor file manager"
         },
         {
-            pageIdx: 11,
+            pageIdx: 12,
             subPages: [1],
             kind: "subpage",
             label: Tr.tr("All apps"),
@@ -494,9 +542,9 @@ QtObject {
             keywords: "installed applications favourites favorites hidden launcher"
         },
 
-        // 12: Hyprland
+        // 13: Hyprland
         {
-            pageIdx: 12,
+            pageIdx: 13,
             subPages: [1],
             kind: "subpage",
             label: qsTr("Variables"),
@@ -504,7 +552,7 @@ QtObject {
             keywords: "hyprland variables touchpad blur shadow gaps rounding borders"
         },
         {
-            pageIdx: 12,
+            pageIdx: 13,
             subPages: [2],
             kind: "subpage",
             label: qsTr("Keybinds"),
@@ -512,7 +560,7 @@ QtObject {
             keywords: "hyprland keybinds hotkeys shortcuts bindings"
         },
         {
-            pageIdx: 12,
+            pageIdx: 13,
             subPages: [3],
             kind: "subpage",
             label: qsTr("User configuration"),
@@ -520,9 +568,9 @@ QtObject {
             keywords: "hyprland user config lua rules custom"
         },
 
-        // 13: Services
+        // 14: Services
         {
-            pageIdx: 13,
+            pageIdx: 14,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Polling"),
@@ -530,7 +578,7 @@ QtObject {
             keywords: "poll interval cpu memory gpu wifi rescan refresh"
         },
         {
-            pageIdx: 13,
+            pageIdx: 14,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Media & lyrics"),
@@ -538,7 +586,7 @@ QtObject {
             keywords: "lyrics backend default player mpris media"
         },
         {
-            pageIdx: 13,
+            pageIdx: 14,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Input increments"),
@@ -546,7 +594,7 @@ QtObject {
             keywords: "volume step brightness step max volume scroll increment"
         },
         {
-            pageIdx: 13,
+            pageIdx: 14,
             subPages: [1],
             kind: "subpage",
             icon: "notifications",
@@ -555,7 +603,7 @@ QtObject {
             keywords: "notifications toasts fullscreen expire popup charging external device bluetooth game mode dnd now playing"
         },
         {
-            pageIdx: 13,
+            pageIdx: 14,
             subPages: [2],
             kind: "subpage",
             icon: "sports_esports",
@@ -564,7 +612,7 @@ QtObject {
             keywords: "game mode gaming animations blur gaps shadows transparency"
         },
         {
-            pageIdx: 13,
+            pageIdx: 14,
             subPages: [2],
             kind: "setting",
             icon: "memory",
@@ -574,7 +622,7 @@ QtObject {
             keywords: "vram boost dmem gpu gaming performance focused window"
         },
         {
-            pageIdx: 13,
+            pageIdx: 14,
             subPages: [2, 3],
             kind: "subpage",
             icon: "sports_esports",
@@ -584,7 +632,7 @@ QtObject {
             keywords: "game mode target windows list auto-enable"
         },
         {
-            pageIdx: 13,
+            pageIdx: 14,
             subPages: [4],
             kind: "subpage",
             icon: "forum",
@@ -593,7 +641,7 @@ QtObject {
             keywords: "discord arpc vesktop rich presence steamgriddb steam games"
         },
         {
-            pageIdx: 13,
+            pageIdx: 14,
             subPages: [5],
             kind: "subpage",
             icon: "picture_in_picture",
@@ -602,7 +650,7 @@ QtObject {
             keywords: "pip picture in picture floating video window"
         },
         {
-            pageIdx: 13,
+            pageIdx: 14,
             subPages: [6],
             kind: "subpage",
             icon: "share",
@@ -611,9 +659,9 @@ QtObject {
             keywords: "quick share nearby share file transfer"
         },
 
-        // 14: Language & region
+        // 15: Language & region
         {
-            pageIdx: 14,
+            pageIdx: 15,
             subPages: [],
             kind: "setting",
             label: Tr.tr("UI language"),
@@ -621,7 +669,7 @@ QtObject {
             keywords: "language locale translation i18n"
         },
         {
-            pageIdx: 14,
+            pageIdx: 15,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Units"),
@@ -629,7 +677,7 @@ QtObject {
             keywords: "celsius fahrenheit kelvin binary decimal kib mib kb mb units"
         },
         {
-            pageIdx: 14,
+            pageIdx: 15,
             subPages: [],
             kind: "setting",
             label: Tr.tr("Clock format"),
@@ -637,9 +685,9 @@ QtObject {
             keywords: "time date 12-hour 24-hour am pm clock format"
         },
 
-        // 15: About
+        // 16: About
         {
-            pageIdx: 15,
+            pageIdx: 16,
             subPages: [],
             kind: "setting",
             label: Tr.tr("System"),

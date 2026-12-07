@@ -169,7 +169,7 @@ Item {
                 anchors.fill: parent
                 nState.screen: root.screen
                 nState.animatingContainer: nexus.opacity < 1
-                nState.currentPageIdx: ({ "appearance": 0, "network": 3, "bluetooth": 4, "audio": 5 })[root.queuedMode] ?? 0
+                nState.currentPageIdx: ({ "appearance": 0, "display": 3, "network": 4, "bluetooth": 5, "audio": 7 })[root.queuedMode] ?? 0
                 onClose: root.close()
             }
         }

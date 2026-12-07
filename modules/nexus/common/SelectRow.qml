@@ -18,6 +18,7 @@ ConnectedRect {
     property alias fallbackText: splitButton.fallbackText
     property alias fallbackIcon: splitButton.fallbackIcon
     property alias menuOnTop: splitButton.menuOnTop
+    property alias disabled: splitButton.disabled
 
     signal selected(item: MenuItem)
 
@@ -38,6 +39,11 @@ ConnectedRect {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
+            opacity: root.disabled ? 0.55 : 1
+
+            Behavior on opacity {
+                Anim {}
+            }
 
             RowLayout {
                 Layout.fillWidth: true
