@@ -7,6 +7,7 @@ import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.State
 import qs.components
+import qs.components.effects
 import qs.services
 
 Item {
@@ -43,35 +44,52 @@ Item {
             shadowBlur: Config.background.desktopClock.shadow.blur
         }
 
-        Loader {
-            asynchronous: true
-            anchors.fill: parent
-            active: root.blurEnabled
+        Rectangle {
+            id: backgroundMask
 
-            sourceComponent: MultiEffect {
-                source: ShaderEffectSource {
-                    sourceItem: root.wallpaper
-                    sourceRect: Qt.rect(root.absX, root.absY, root.width, root.height)
-                }
-                maskSource: backgroundPlate
-                maskEnabled: true
-                blurEnabled: true
-                blur: 1
-                blurMax: 64
-                autoPaddingEnabled: false
-            }
+            visible: false
+            anchors.fill: parent
+            radius: Tokens.rounding.extraLarge * root.clockScale
+            color: "#ffffff"
+            layer.enabled: root.blurEnabled
         }
 
-        StyledRect {
-            id: backgroundPlate
+        Item {
+            id: backgroundWrapper
 
             visible: root.bgEnabled
             anchors.fill: parent
-            radius: Tokens.rounding.extraLarge * root.clockScale
-            opacity: Config.background.desktopClock.background.opacity
-            color: Colours.palette.m3surface
 
             layer.enabled: root.blurEnabled
+            layer.effect: Mask {
+                maskSource: backgroundMask
+            }
+
+            Loader {
+                asynchronous: true
+                anchors.fill: parent
+                active: root.blurEnabled
+
+                sourceComponent: MultiEffect {
+                    source: ShaderEffectSource {
+                        sourceItem: root.wallpaper
+                        sourceRect: Qt.rect(root.absX, root.absY, root.width, root.height)
+                    }
+                    blurEnabled: true
+                    blur: 1
+                    blurMax: 64
+                    autoPaddingEnabled: false
+                }
+            }
+
+            StyledRect {
+                id: backgroundPlate
+
+                anchors.fill: parent
+                radius: root.blurEnabled ? 0 : Tokens.rounding.extraLarge * root.clockScale
+                opacity: Config.background.desktopClock.background.opacity
+                color: Colours.palette.m3surface
+            }
         }
 
         RowLayout {
