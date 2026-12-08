@@ -22,17 +22,10 @@ PageBase {
         }
 
         NavRow {
-            icon: "lyrics"
-            text: qsTr("Desktop lyrics")
-            subtext: root.targetConfig.background.desktopLyrics.enabled ? qsTr("Enabled") : qsTr("Disabled")
-            onClicked: root.nState.openSubPage(2)
-        }
-
-        NavRow {
             icon: "equalizer"
             text: qsTr("Background visualiser")
             subtext: root.targetConfig.background.visualiser.enabled ? qsTr("Enabled") : qsTr("Disabled")
-            onClicked: root.nState.openSubPage(3)
+            onClicked: root.nState.openSubPage(2)
         }
 
         NavRow {
@@ -40,7 +33,7 @@ PageBase {
             icon: "pets"
             text: qsTr("Shimeji characters")
             subtext: root.targetConfig.shimeji.enabled ? qsTr("Enabled") : qsTr("Disabled")
-            onClicked: root.nState.openSubPage(4)
+            onClicked: root.nState.openSubPage(3)
         }
     }
 }

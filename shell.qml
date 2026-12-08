@@ -37,7 +37,6 @@ ShellRoot {
     GSFLoader {}
 
     Background {}
-    DesktopLyricsOverlay {}
 
     Drawers {}
     AreaPicker {}

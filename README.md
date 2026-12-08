@@ -266,25 +266,7 @@ If you're migrating from the official caelestia shell to this fork, you may need
     "videoWallpaperPauseOnFullscreen": false,
     "videoWallpaperPauseOnTiled": false,
     "videoWallpaperPauseOnAllDisplays": false,
-    "videoWallpaperMuteOnMedia": false,
-    "desktopLyrics": {
-        "enabled": false,
-        "autoHide": true,
-        "scale": 1.0,
-        "position": "bottom-center",
-        "alignment": 1,
-        "invertColors": false,
-        "background": {
-            "enabled": false,
-            "opacity": 0.7,
-            "blur": true
-        },
-        "shadow": {
-            "enabled": true,
-            "opacity": 0.7,
-            "blur": 0.4
-        }
-    }
+    "videoWallpaperMuteOnMedia": false
 },
 "utilities": {
     "quickToggles": [
@@ -836,24 +818,6 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
                 "opacity": 0.7
             }
         },
-        "desktopLyrics": {
-            "alignment": 1,
-            "autoHide": true,
-            "background": {
-                "blur": true,
-                "enabled": false,
-                "opacity": 0.7
-            },
-            "enabled": false,
-            "invertColors": false,
-            "position": "bottom-center",
-            "scale": 1,
-            "shadow": {
-                "blur": 0.4,
-                "enabled": true,
-                "opacity": 0.7
-            }
-        },
         "enabled": true,
         "videoWallpaperMuteOnMedia": false,
         "videoWallpaperPauseOnAllDisplays": false,
@@ -865,7 +829,6 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "autoHide": true,
             "blur": false,
             "enabled": false,
-            "renderer": "gpu",
             "rounding": 1,
             "spacing": 1,
             "centerGap": 0.2
@@ -1474,7 +1437,6 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "gameMode": {
             "autoEnable": true,
             "autoEnableRegexes": [],
-            "disableDesktopLyrics": true,
             "disableHyprlandAnimations": true,
             "disableHyprlandBlur": true,
             "disableHyprlandGaps": true,
@@ -1482,7 +1444,6 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "disableShimeji": true,
             "disableShellTransparency": true,
             "disableToastTransparency": true,
-            "disableVisualizer": true,
             "disableWindowTransparency": true,
             "options": {
                 "animations:enabled": 0,

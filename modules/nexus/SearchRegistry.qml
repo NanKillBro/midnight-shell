@@ -8,7 +8,7 @@ QtObject {
 
     readonly property var pageKeywords: ({
             0: "wallpaper style theme dark light colours colors transparency bezel islands",
-            1: "background desktop clock lyrics visualiser visualizer shimeji",
+            1: "background desktop clock visualiser visualizer shimeji",
             2: "tokens rounding spacing padding font sizes developer",
             3: "display monitor screen resolution refresh rate hz scale orientation rotate position layout mirror vrr adaptive sync freesync gsync hdr 10-bit bitdepth colour color space direct scanout tearing xwayland",
             4: "network wifi wi-fi ethernet vpn internet connection",
@@ -121,23 +121,14 @@ QtObject {
             pageIdx: 1,
             subPages: [2],
             kind: "subpage",
-            icon: "lyrics",
-            label: qsTr("Desktop lyrics"),
-            description: Tr.tr("Synced desktop lyrics, overlay, auto-hide, blur, shadow"),
-            keywords: "lyrics music overlay fullscreen tiled auto-hide"
+            icon: "graphic_eq",
+            label: qsTr("Background visualiser"),
+            description: Tr.tr("Audio visualiser bars, auto-hide, blur"),
+            keywords: "visualizer audio cava bars spectrum"
         },
         {
             pageIdx: 1,
             subPages: [3],
-            kind: "subpage",
-            icon: "graphic_eq",
-            label: qsTr("Background visualiser"),
-            description: Tr.tr("Audio visualiser bars, GPU shader, auto-hide, blur"),
-            keywords: "visualizer audio cava shader bars spectrum"
-        },
-        {
-            pageIdx: 1,
-            subPages: [4],
             kind: "subpage",
             icon: "pets",
             label: qsTr("Shimeji characters"),

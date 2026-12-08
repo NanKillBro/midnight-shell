@@ -136,26 +136,6 @@ PageBase {
             }
         }
         ToggleRow {
-            text: qsTr("Disable desktop lyrics")
-            configNode: root.targetConfig.utilities.gameMode
-            propertyName: "disableDesktopLyrics"
-            checked: root.targetConfig.utilities.gameMode.disableDesktopLyrics
-            onToggled: {
-                root.targetConfig.utilities.gameMode.disableDesktopLyrics = checked;
-                root.targetConfig.save();
-            }
-        }
-        ToggleRow {
-            text: qsTr("Disable visualizer")
-            configNode: root.targetConfig.utilities.gameMode
-            propertyName: "disableVisualizer"
-            checked: root.targetConfig.utilities.gameMode.disableVisualizer
-            onToggled: {
-                root.targetConfig.utilities.gameMode.disableVisualizer = checked;
-                root.targetConfig.save();
-            }
-        }
-        ToggleRow {
             text: qsTr("Disable shimeji pets")
             last: true
             configNode: root.targetConfig.utilities.gameMode

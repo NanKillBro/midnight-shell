@@ -82,8 +82,6 @@ class UtilitiesGameMode : public settings::ObjectNode {
     CONFIG_GLOBAL_PROPERTY(bool, disableShellTransparency, true)
     CONFIG_GLOBAL_PROPERTY(bool, disableWindowTransparency, true)
     CONFIG_GLOBAL_PROPERTY(bool, disableToastTransparency, true)
-    CONFIG_GLOBAL_PROPERTY(bool, disableDesktopLyrics, true)
-    CONFIG_GLOBAL_PROPERTY(bool, disableVisualizer, true)
     CONFIG_GLOBAL_PROPERTY(bool, disableShimeji, true)
     CONFIG_GLOBAL_PROPERTY(bool, autoEnable, true)
     CONFIG_GLOBAL_PROPERTY(QStringList, autoEnableRegexes, {})

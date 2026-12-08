@@ -58,9 +58,6 @@ QtObject {
                     DesktopClockPage {}
                 }
                 Component {
-                    DesktopLyricsPage {}
-                }
-                Component {
                     VisualiserPage {}
                 }
                 Component {

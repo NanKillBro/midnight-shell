@@ -17,7 +17,7 @@ QtObject {
         {
             label: qsTr("Background elements"),
             icon: "wallpaper",
-            description: qsTr("Clock, lyrics, visualiser, shimeji"),
+            description: qsTr("Clock, visualiser, shimeji"),
             category: "appearance"
         },
         {

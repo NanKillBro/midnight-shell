@@ -100,8 +100,6 @@ Singleton {
             rule.arg("caelestia-drawers").arg("ignore_alpha").arg(ignoreAlpha),
             rule.arg("caelestia-polkit").arg("blur").arg(trEnabled),
             rule.arg("caelestia-polkit").arg("ignore_alpha").arg(ignoreAlpha),
-            rule.arg("caelestia-desktopLyricsOverlay").arg("blur").arg(trEnabled),
-            rule.arg("caelestia-desktopLyricsOverlay").arg("ignore_alpha").arg(ignoreAlpha),
             `eval hl.layer_rule({ match = { namespace = "caelestia-shimeji" }, no_anim = true })`
         ]);
     }
