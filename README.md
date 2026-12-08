@@ -4,24 +4,22 @@
 
 <div align=center>
 
-![GitHub last commit](https://img.shields.io/github/last-commit/dim-ghub/midnight-shell?style=for-the-badge&labelColor=101418&color=9ccbfb)
-![GitHub Repo stars](https://img.shields.io/github/stars/dim-ghub/midnight-shell?style=for-the-badge&labelColor=101418&color=b9c8da)
-![GitHub repo size](https://img.shields.io/github/repo-size/dim-ghub/midnight-shell?style=for-the-badge&labelColor=101418&color=d3bfe6)
+![GitHub last commit](https://img.shields.io/github/last-commit/NanKillBro/midnight-shell?style=for-the-badge&labelColor=101418&color=9ccbfb)
+![GitHub Repo stars](https://img.shields.io/github/stars/NanKillBro/midnight-shell?style=for-the-badge&labelColor=101418&color=b9c8da)
+![GitHub repo size](https://img.shields.io/github/repo-size/NanKillBro/midnight-shell?style=for-the-badge&labelColor=101418&color=d3bfe6)
 [![Discord invite](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscordapp.com%2Fapi%2Finvites%2FBGDCFCmMBk%3Fwith_counts%3Dtrue&query=approximate_member_count&style=for-the-badge&logo=discord&logoColor=ffffff&label=discord&labelColor=101418&color=96f1f1&link=https%3A%2F%2Fdiscord.gg%2FBGDCFCmMBk)](https://discord.gg/BGDCFCmMBk)
 
 </div>
 
-> [!WARNING]
-> This project is no longer being maintained by me. I have started work on my own rust based shell. As soon as it is publicly available, you may find it [here](https://github.com/Kiite-Org/KiiteShell).
-
 > [!NOTE]
-> This is a fork of the official [caelestia-shell](https://github.com/caelestia-dots/shell) with additional features. All new features are listed below.
+> Originally created by [DiM](https://github.com/dim-ghub/midnight-shell) (who stopped maintaining the original repo to work on [KiiteShell](https://github.com/Kiite-Org/KiiteShell)), this fork is maintained by [NanKill](https://github.com/NanKillBro) and synced directly with upstream [caelestia-shell](https://github.com/caelestia-dots/shell).
 
 ## Changes in this fork
 
-This repository is [NanKillBro's](https://github.com/NanKillBro) fork of
-[dim-ghub/midnight-shell](https://github.com/dim-ghub/midnight-shell). It contains everything from
-that fork plus:
+This repository is [NanKill's](https://github.com/NanKillBro) maintained continuation of
+[dim-ghub/midnight-shell](https://github.com/dim-ghub/midnight-shell), synced directly against
+[caelestia-dots/shell](https://github.com/caelestia-dots/shell). It builds on dim-ghub's fork
+features plus:
 
 | Change | Detail | Commit |
 | --- | --- | --- |
@@ -43,6 +41,9 @@ that fork plus:
 | **System — battery settings** | Added a top-level **Battery** tab under Nexus → System (`BatteryPage.qml`, `batteryhelpers.js`) showing a taskbar-style battery status card (icon, level, charging state, time remaining, energy/rate/health, and thermal/lap degradation warnings), a live `PowerProfiles` slider (adapting to 2 or 3 stops with profile-hold info), deduplicated Bluetooth + UPower accessory batteries, and live `general.idle` screen-off, sleep, sleep-action, lock, audio/charging keep-awake, and controller keep-awake controls (moved from Game Mode). | [`1fa173af`](https://github.com/NanKillBro/midnight-shell/commit/1fa173af244758bd10e30e9b8d1b3bf90ecc486b) |
 | **Connectivity — Bluetooth toasts** | Added `BluetoothDaemon` for Bluetooth device connect and disconnect toasts (showing device icon and reported battery level after a 400 ms settle delay, suppressing already-connected startup devices and transient pairing states), gamepad icon matching in `Icons.getBluetoothIcon()`, and the `utilities.toasts.bluetoothDeviceChanged` toggle under Nexus → Services → Notifications → Toast events. | [`bf26f25a`](https://github.com/NanKillBro/midnight-shell/commit/bf26f25abb3535813ff4a707d729d90f00710eec) |
 | **Connectivity — display settings** | Added a top-level **Display** tab under Nexus → Connectivity (`DisplayPage.qml`, `MonitorCanvas.qml`, `ConfirmChangesBanner.qml`, `DisplaySettings.qml`, `displayhelpers.js`) for Hyprland Lua monitor and rendering configuration: interactive drag-and-snap monitor arrangement, capability-gated per-monitor resolution, refresh rate, scale, orientation, mirror, VRR, and HDR/SDR controls, a collapsed-by-default Advanced section (10-bit colour, colour spaces, direct scanout, tearing, Auto-HDR, XWayland zero scaling, hardware cursors, DPMS wake), a 15-second live-test auto-revert confirmation before saving to `~/.config/caelestia/hypr-monitors.lua`, and Option A locking that greys out settings already overridden in `~/.config/caelestia/hypr-user.lua`. | [`05831b76`](https://github.com/NanKillBro/midnight-shell/commit/05831b768e969f89db2d42a9047ed16cba50f882) |
+| **Background — desktop clock corner fringe** | Fixed a 1px bright fringe along rounded corners of `DesktopClock` when both background blur and drop shadow are enabled by compositing the unmasked blur and background plate inside a single rounded mask wrapper (`Mask`). | [`812acb9f`](https://github.com/NanKillBro/midnight-shell/commit/812acb9f992e1cc1bb4985bdc68d35dc606d41ea) |
+| **Background — upstream alignment** | Removed the fork-only Desktop Lyrics overlay and settings (dashboard media lyrics remain unchanged) and aligned the background audio visualiser (`Visualiser.qml` and `VisualiserBars`) back with upstream `caelestia-dots/shell` to reduce merge conflicts on upstream syncs. | [`13e31590`](https://github.com/NanKillBro/midnight-shell/commit/13e315907785c51f30976b657ca546d16668f4d1) |
+| **Services — Quick Share port & firewall check** | Added a configurable fixed TCP port (`services.quickSharePort`, default `42580`, `0` for random ephemeral, with automatic ephemeral fallback if busy and live rebind/Avahi re-advertisement) plus an unprivileged firewall & Avahi status check (`quickshare_firewall.sh`, `quicksharefirewall.js`) under Nexus → Services → Quick Share with copyable commands for UFW, firewalld, nftables, and iptables. | [`0189b16f`](https://github.com/NanKillBro/midnight-shell/commit/0189b16f53688cacfe700b9e5e87ced3775ed43d) |
 
 The "Fork Features" section below describes what dim-ghub's fork adds on top of caelestia.
 
@@ -59,7 +60,7 @@ This fork adds the following features on top of the official shell:
 - **Games**: Playable Chrome Dino runner embedded in the notification dock.
 - **Dashboard**: Developer console terminal tab with history and autocomplete.
 - **Bar**: MacOS-style app dock, Material workspace icons, DND toggle, a clock hover calendar, and a live drag-and-drop components editor.
-- **Desktop**: Floating lyrics, Shimeji pets, dynamic wallpaper recoloring, and Bezel Mode.
+- **Desktop**: Shimeji pets, dynamic wallpaper recoloring, and Bezel Mode.
 - **Lock Screen**: Configurable auto-lock on startup (`lockOnStartup`), redesigned profile and clock layout, and improved forecast UI.
 - **Hyprland**: Full support for the new Lua-based window focus and dispatching commands (`hl.dsp`).
 - **QuickShare**: Supports the android feature, allowing file transfers between your devices (w/ avahi daemon)
@@ -69,8 +70,8 @@ This fork adds the following features on top of the official shell:
 ## Installation
 
 > [!NOTE]
-> This repository is a **FORK**, and can be out of date or have missing features from the [main repo](https://github.com/caelestia-dots/caelestia).
-> This fork is available at [dim-ghub/midnight-shell](https://github.com/dim-ghub/midnight-shell).
+> This repository is a maintained **FORK** of [dim-ghub/midnight-shell](https://github.com/dim-ghub/midnight-shell) and [caelestia-dots/shell](https://github.com/caelestia-dots/shell).
+> This maintained fork is available at [NanKillBro/midnight-shell](https://github.com/NanKillBro/midnight-shell).
 
 ### Arch Linux (this fork)
 
@@ -112,7 +113,7 @@ Install [`pkgit`](https://git.symlinx.net/pkgit) (also available on the AUR as [
 Then you can simply install the shell directly from GitHub without cloning it:
 
 ```sh
-pkgit -i https://github.com/dim-ghub/midnight-shell
+pkgit -i https://github.com/NanKillBro/midnight-shell
 ```
 
 
@@ -132,7 +133,7 @@ Then simply build and install using `cmake`:
 
 ```sh
 cd $XDG_CONFIG_HOME/quickshell
-git clone https://github.com/dim-ghub/midnight-shell.git caelestia
+git clone https://github.com/NanKillBro/midnight-shell.git caelestia
 
 cd caelestia
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/
@@ -163,7 +164,7 @@ sudo cmake --install build
 You can run the shell directly via `nix run`:
 
 ```sh
-nix run github:dim-ghub/midnight-shell
+nix run github:NanKillBro/midnight-shell
 ```
 
 Or add it to your system configuration:
@@ -174,7 +175,7 @@ Or add it to your system configuration:
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
     midnight-shell = {
-      url = "github:dim-ghub/midnight-shell";
+      url = "github:NanKillBro/midnight-shell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -481,7 +482,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > - `nexus`: `networkRescanInterval`
 > - `notifs`: `actionOnClick`, `defaultExpireTimeout`, `expire`, `fullscreen`, `fullscreenExpireTimeout`
 > - `paths`: `lyricsDir`, `wallpaperDir`
-> - `services`: `audioIncrement`, `brightnessIncrement`, `clockFormat`, `dataUnits`, `defaultPlayer`, `gpuType`, `lyricsBackend`, `maxVolume`, `playerAliases`, `sensorUnits`, `smartScheme`, `visualiserBars`, `weatherLocation`, `weatherUnits`
+> - `services`: `audioIncrement`, `brightnessIncrement`, `clockFormat`, `dataUnits`, `defaultPlayer`, `gpuType`, `lyricsBackend`, `maxVolume`, `playerAliases`, `quickSharePort`, `sensorUnits`, `smartScheme`, `visualiserBars`, `weatherLocation`, `weatherUnits`
 > - `utilities`: `gameMode.*`, `toasts.*`, `vpn.*`, `vramBooster.*`
 >
 > </details>
@@ -1314,6 +1315,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
                 "to": "YT Music"
             }
         ],
+        "quickSharePort": 42580,
         "smartScheme": true,
         "useFahrenheit": true,
         "useFahrenheitPerformance": false,
@@ -1574,6 +1576,8 @@ the launcher only shows an odd number of wallpapers at one time. If you only hav
 
 ## Credits
 
+Originally created as MiDnight Shell by [@dim-ghub](https://github.com/dim-ghub) on top of [caelestia-dots/shell](https://github.com/caelestia-dots/shell), and now maintained by [@NanKillBro](https://github.com/NanKillBro).
+
 Thanks to the Hyprland Discord community (especially the homies in #rice-discussion) for all the help and suggestions
 for improving these dots!
 
@@ -1589,11 +1593,11 @@ Finally, another thank you to all the configs I took inspiration from (only one 
 
 ## Stonks 📈
 
-<a href="https://www.star-history.com/#dim-ghub/midnight-shell&Date">
+<a href="https://www.star-history.com/#NanKillBro/midnight-shell&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=dim-ghub/midnight-shell&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=dim-ghub/midnight-shell&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=dim-ghub/midnight-shell&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=NanKillBro/midnight-shell&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=NanKillBro/midnight-shell&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=NanKillBro/midnight-shell&type=Date" />
  </picture>
 </a>
 

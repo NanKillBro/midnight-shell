@@ -88,6 +88,14 @@ PageBase {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
+                    text: qsTr("Maintained by NanKill")
+                    color: Colours.palette.m3onSurfaceVariant
+                    font: Tokens.font.label.medium
+                    opacity: 0.8
+                }
+
+                StyledText {
+                    Layout.alignment: Qt.AlignHCenter
                     text: CUtils.version ? `v${CUtils.version}` : "…"
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.medium
