@@ -65,6 +65,7 @@ class ServiceConfig : public settings::ObjectNode {
     CONFIG_GLOBAL_PROPERTY(bool, pipPaused, false)
     // Quick share
     CONFIG_GLOBAL_PROPERTY(bool, quickShareAutoStart, false)
+    CONFIG_GLOBAL_PROPERTY(int, quickSharePort, 42580)
 };
 
 } // namespace caelestia::shell::config

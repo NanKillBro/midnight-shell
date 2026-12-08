@@ -23,7 +23,9 @@ QuickShareService::QuickShareService(QObject* parent)
     connect(m_discovery, &QuickShareDiscovery::deviceLost, this, &QuickShareService::onDeviceLost);
     
     connect(m_bleScanner, &QuickShareBleScanner::deviceFound, this, [this](const QString&, const QByteArray&) {
-        m_discovery->triggerTemporaryAdvertising(QSysInfo::machineHostName(), m_server->serverPort());
+        if (m_server->isListening()) {
+            m_discovery->triggerTemporaryAdvertising(QSysInfo::machineHostName(), static_cast<int>(m_server->serverPort()));
+        }
     });
     
     connect(m_server, &QTcpServer::newConnection, this, &QuickShareService::onNewConnection);
@@ -33,6 +35,29 @@ QuickShareService::QuickShareService(QObject* parent)
 
 QuickShareService::~QuickShareService() {
     saveHistory();
+}
+
+bool QuickShareService::startServer() {
+    const int previousPort = serverPort();
+    if (m_server->isListening()) {
+        m_server->close();
+    }
+
+    const quint16 targetPort = (m_preferredPort >= 1 && m_preferredPort <= 65535)
+        ? static_cast<quint16>(m_preferredPort)
+        : 0;
+    bool listening = m_server->listen(QHostAddress::Any, targetPort);
+    if (!listening && targetPort != 0) {
+        qWarning() << u"QuickShareService: Failed to bind TCP port"_s << targetPort
+                   << u"- falling back to an ephemeral port:"_s << m_server->errorString();
+        listening = m_server->listen(QHostAddress::Any, 0);
+    }
+
+    if (serverPort() != previousPort) {
+        emit serverPortChanged();
+    }
+
+    return listening;
 }
 
 bool QuickShareService::isEnabled() const {
@@ -47,20 +72,26 @@ void QuickShareService::setEnabled(bool enabled) {
             emit errorOccurred(u"Avahi daemon is not running. Please start avahi-daemon to use Quick Share."_s);
             return;
         }
+
+        if (!m_server->isListening() && !startServer()) {
+            m_discovery->stopDiscovery();
+            emit errorOccurred(u"Failed to start Quick Share TCP server."_s);
+            return;
+        }
+
         m_isEnabled = true;
         emit isEnabledChanged();
-
-        if (!m_server->isListening()) {
-            m_server->listen(QHostAddress::Any, 0); // Bind to any available port
-        }
-        
         m_bleScanner->startScanning();
     } else {
+        const int previousPort = serverPort();
         m_isEnabled = false;
         emit isEnabledChanged();
         m_discovery->stopDiscovery();
         m_bleScanner->stopScanning();
         m_server->close();
+        if (serverPort() != previousPort) {
+            emit serverPortChanged();
+        }
         setVisible(false);
     }
 }
@@ -73,7 +104,7 @@ void QuickShareService::setVisible(bool visible) {
     if (m_isVisible == visible) return;
     
     if (visible && m_isEnabled) {
-        if (!m_discovery->advertise(QSysInfo::machineHostName(), m_server->serverPort())) {
+        if (!m_discovery->advertise(QSysInfo::machineHostName(), static_cast<int>(m_server->serverPort()))) {
             emit errorOccurred(u"Failed to advertise Quick Share. Avahi daemon might not be running."_s);
             return;
         }
@@ -84,6 +115,39 @@ void QuickShareService::setVisible(bool visible) {
         emit isVisibleChanged();
         m_discovery->stopAdvertising();
     }
+}
+
+int QuickShareService::preferredPort() const {
+    return m_preferredPort;
+}
+
+void QuickShareService::setPreferredPort(int port) {
+    const int normalized = (port >= 1 && port <= 65535) ? port : 0;
+    if (m_preferredPort == normalized) {
+        return;
+    }
+
+    m_preferredPort = normalized;
+    emit preferredPortChanged();
+
+    if (m_isEnabled) {
+        if (!startServer()) {
+            emit errorOccurred(u"Failed to bind Quick Share TCP server."_s);
+            return;
+        }
+        if (m_isVisible) {
+            m_discovery->stopAdvertising();
+            if (!m_discovery->advertise(QSysInfo::machineHostName(), static_cast<int>(m_server->serverPort()))) {
+                m_isVisible = false;
+                emit isVisibleChanged();
+                emit errorOccurred(u"Failed to re-advertise Quick Share on the new port."_s);
+            }
+        }
+    }
+}
+
+int QuickShareService::serverPort() const {
+    return m_server->isListening() ? static_cast<int>(m_server->serverPort()) : 0;
 }
 
 QVariantList QuickShareService::nearbyDevices() const {

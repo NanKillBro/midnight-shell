@@ -18,6 +18,8 @@ class QuickShareService : public QObject {
     
     Q_PROPERTY(bool isEnabled READ isEnabled WRITE setEnabled NOTIFY isEnabledChanged)
     Q_PROPERTY(bool isVisible READ isVisible WRITE setVisible NOTIFY isVisibleChanged)
+    Q_PROPERTY(int preferredPort READ preferredPort WRITE setPreferredPort NOTIFY preferredPortChanged)
+    Q_PROPERTY(int serverPort READ serverPort NOTIFY serverPortChanged)
     Q_PROPERTY(QVariantList nearbyDevices READ nearbyDevices NOTIFY nearbyDevicesChanged)
     Q_PROPERTY(QVariantList transferHistory READ transferHistory NOTIFY transferHistoryChanged)
 
@@ -30,6 +32,11 @@ public:
 
     bool isVisible() const;
     void setVisible(bool visible);
+
+    int preferredPort() const;
+    void setPreferredPort(int port);
+
+    int serverPort() const;
 
     QVariantList nearbyDevices() const;
     QVariantList transferHistory() const;
@@ -46,6 +53,8 @@ public:
 signals:
     void isEnabledChanged();
     void isVisibleChanged();
+    void preferredPortChanged();
+    void serverPortChanged();
     void nearbyDevicesChanged();
     void transferHistoryChanged();
     
@@ -65,8 +74,11 @@ private slots:
     void saveHistory();
 
 private:
+    bool startServer();
+
     bool m_isEnabled = false;
     bool m_isVisible = false;
+    int m_preferredPort = 42580;
 
     QuickShareDiscovery* m_discovery;
     QuickShareBleAdvertiser* m_bleAdvertiser;

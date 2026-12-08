@@ -1,4 +1,5 @@
 pragma Singleton
+
 import QtQuick
 import Caelestia
 import Caelestia.Config
@@ -9,8 +10,17 @@ QtObject {
 
     property bool isEnabled: QuickShareService.isEnabled
     property bool isVisible: QuickShareService.isVisible
+    readonly property int serverPort: QuickShareService.serverPort
     property var nearbyDevices: QuickShareService.nearbyDevices
     property var transferHistory: QuickShareService.transferHistory
+
+    readonly property Connections portSync: Connections {
+        function onQuickSharePortChanged(): void {
+            QuickShareService.preferredPort = GlobalConfig.services.quickSharePort;
+        }
+
+        target: GlobalConfig.services
+    }
 
     property var currentNotification: null
     property string currentDeviceName: ""
@@ -91,6 +101,8 @@ QtObject {
             root.currentFileName = ""
             root.currentPinCode = ""
         })
+
+        QuickShareService.preferredPort = GlobalConfig.services.quickSharePort;
 
         if (GlobalConfig.services.quickShareAutoStart) {
             root.setEnabled(true);

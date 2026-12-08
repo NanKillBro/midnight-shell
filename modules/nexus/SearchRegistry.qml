@@ -646,8 +646,16 @@ QtObject {
             kind: "subpage",
             icon: "share",
             label: Tr.tr("Quick Share"),
-            description: Tr.tr("Auto-start and discoverability settings"),
-            keywords: "quick share nearby share file transfer"
+            description: Tr.tr("Auto-start, TCP port, and firewall check"),
+            keywords: "quick share nearby share file transfer firewall port ufw firewalld mdns avahi"
+        },
+        {
+            pageIdx: 14,
+            subPages: [6],
+            kind: "setting",
+            label: Tr.tr("Quick Share firewall & port"),
+            description: Tr.tr("Configure the Quick Share TCP port and inspect firewall status"),
+            keywords: "quick share firewall ufw firewalld nftables iptables port 42580 mdns avahi"
         },
 
         // 15: Language & region
