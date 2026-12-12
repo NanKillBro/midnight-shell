@@ -13,7 +13,8 @@ var GLOBAL_OPTION_SPECS = [
     { section: "cursor", key: "no_break_fs_vrr", hyprName: "cursor:no_break_fs_vrr", type: "int", defaultVal: 2 },
     { section: "misc", key: "mouse_move_enables_dpms", hyprName: "misc:mouse_move_enables_dpms", type: "bool", defaultVal: false },
     { section: "misc", key: "key_press_enables_dpms", hyprName: "misc:key_press_enables_dpms", type: "bool", defaultVal: false },
-    { section: "render", key: "send_content_type", hyprName: "render:send_content_type", type: "bool", defaultVal: true }
+    { section: "render", key: "send_content_type", hyprName: "render:send_content_type", type: "bool", defaultVal: true },
+    { section: "layers", key: "allow_new_top_layers_over_existing_fullscreen", hyprName: "layers:allow_new_top_layers_over_existing_fullscreen", type: "bool", defaultVal: true }
 ];
 
 var MONITOR_SCALES = [

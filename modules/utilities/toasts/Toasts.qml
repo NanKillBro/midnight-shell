@@ -11,6 +11,14 @@ Item {
     id: root
 
     readonly property int spacing: Tokens.spacing.small
+    readonly property bool hasOpenToasts: {
+        for (const toast of Toaster.toasts) {
+            if (!toast.closed && shouldShowToast(toast))
+                return true;
+        }
+        return false;
+    }
+    readonly property bool active: repeater.count > 0
     property bool flag
 
     function shouldShowToast(toast: Toast): bool {

@@ -55,7 +55,7 @@ PageBase {
         SelectRow {
             first: true
             label: qsTr("Show in fullscreen")
-            subtext: root.targetConfig.general.showOverFullscreen ? qsTr("Whether notifications appear over fullscreen apps") : qsTr("Requires \"Show over fullscreen\" in Panels to appear over fullscreen apps")
+            subtext: (root.targetConfig.general.showOverFullscreen || root.targetConfig.general.showOverFullscreenWithoutScanout) ? qsTr("Whether notifications appear over fullscreen apps") : qsTr("Requires a fullscreen overlay option in Panels to appear over fullscreen apps")
             configNode: root.targetConfig.notifs
             propertyName: "fullscreen"
             menuItems: root.notifFullscreenItems
@@ -132,7 +132,7 @@ PageBase {
         SelectRow {
             first: true
             label: qsTr("Show in fullscreen")
-            subtext: root.targetConfig.general.showOverFullscreen ? qsTr("Whether toasts appear over fullscreen apps") : qsTr("Requires \"Show over fullscreen\" in Panels to appear over fullscreen apps")
+            subtext: (root.targetConfig.general.showOverFullscreen || root.targetConfig.general.showOverFullscreenWithoutScanout) ? qsTr("Whether toasts appear over fullscreen apps") : qsTr("Requires a fullscreen overlay option in Panels to appear over fullscreen apps")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "fullscreen"
             menuItems: root.toastFullscreenItems

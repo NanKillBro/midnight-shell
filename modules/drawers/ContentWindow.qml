@@ -32,6 +32,33 @@ StyledWindow {
             return specialWs.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1);
         return hasFullscreenOnNormalWs;
     }
+    readonly property bool smartFsOverlayEnabled: contentItem.Config.general.showOverFullscreenWithoutScanout && !contentItem.Config.general.showOverFullscreen
+    readonly property bool hasPendingTransientOverlay: panels.osd.shouldBeActive || panels.toasts.hasOpenToasts || Notifs.popups.some(n => !n.closed)
+    readonly property bool hasVisibleTransientOverlay: panels.osdWrapper.visible || panels.toasts.active || panels.notifications.visible
+    property bool fsTransientOverlayAllowed: false
+    property bool _awaitingScanoutCheck: false
+
+    function _remountForLayerChange(): void {
+        visible = false;
+        Qt.callLater(() => {
+            visible = true;
+        });
+    }
+
+    function _syncSmartFsOverlay(): void {
+        if (!hasPendingTransientOverlay && !hasVisibleTransientOverlay) {
+            const wasAllowed = fsTransientOverlayAllowed;
+            fsTransientOverlayAllowed = false;
+            _awaitingScanoutCheck = false;
+            if (wasAllowed && hasFullscreen && !contentItem.Config.general.showOverFullscreen && !specialWs)
+                _remountForLayerChange();
+            return;
+        }
+        if (smartFsOverlayEnabled && hasFullscreen && hasPendingTransientOverlay && !fsTransientOverlayAllowed && !_awaitingScanoutCheck) {
+            _awaitingScanoutCheck = true;
+            Hypr.extras.checkDirectScanout();
+        }
+    }
 
     property real fsTransitionProg: hasFullscreen ? 1 : 0
     readonly property real sdfBorderOffset: 2 * fsTransitionProg // SDFs joins are not exact, so offset by 2px to ensure nothing shows
@@ -57,6 +84,8 @@ StyledWindow {
     }
 
     onHasFullscreenChanged: {
+        fsTransientOverlayAllowed = false;
+        _awaitingScanoutCheck = false;
         screenState.launcher = false;
         screenState.session = false;
         screenState.dashboard = false;
@@ -67,9 +96,23 @@ StyledWindow {
         bar.closeTray();
     }
 
+    onSmartFsOverlayEnabledChanged: {
+        if (!smartFsOverlayEnabled) {
+            const wasAllowed = fsTransientOverlayAllowed;
+            fsTransientOverlayAllowed = false;
+            _awaitingScanoutCheck = false;
+            if (wasAllowed && hasFullscreen && !contentItem.Config.general.showOverFullscreen && !specialWs)
+                _remountForLayerChange();
+        }
+    }
+
+    onHasPendingTransientOverlayChanged: _syncSmartFsOverlay()
+
+    onHasVisibleTransientOverlayChanged: _syncSmartFsOverlay()
+
     name: "drawers"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (specialWs && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasFullscreen && fsTransientOverlayAllowed) || (specialWs && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: screenState.launcher || screenState.session || screenState.dashboard || screenState.sidebar || panels.popouts.hasCurrent ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     mask: hasFullscreen ? emptyRegion : regions
@@ -100,6 +143,28 @@ StyledWindow {
             y: panels.osdWrapper.y + panels.topMargin
             width: panels.osdWrapper.width * (1 - panels.osd.offsetScale) + panels.topMargin
             height: panels.osd.height
+        }
+
+        Region {
+            x: panels.toasts.x + panels.leftMargin
+            y: panels.toasts.y + panels.topMargin
+            width: panels.toasts.active ? panels.toasts.width : 0
+            height: panels.toasts.active ? Math.max(0, panels.toasts.height) : 0
+        }
+    }
+
+    Connections {
+        enabled: root._awaitingScanoutCheck
+        target: Hypr.extras
+
+        function onDirectScanoutChecked(monitorName: string, active: bool): void {
+            if (monitorName !== root.monitor?.name)
+                return;
+            root._awaitingScanoutCheck = false;
+            if (root.smartFsOverlayEnabled && root.hasFullscreen && (root.hasPendingTransientOverlay || root.hasVisibleTransientOverlay) && !active) {
+                root.fsTransientOverlayAllowed = true;
+                root._remountForLayerChange();
+            }
         }
     }
 

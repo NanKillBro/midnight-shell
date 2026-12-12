@@ -1086,6 +1086,15 @@ PageBase {
             onToggled: DisplaySettings.applyGlobalOption("render:send_content_type", checked)
         }
 
+        ToggleRow {
+            visible: root.advancedExpanded
+            text: Tr.tr("Allow new top layers over fullscreen")
+            subtext: root.globalSubtext("layers:allow_new_top_layers_over_existing_fullscreen", Tr.tr("Allow layers entering the top layer to render above an active fullscreen app (disable so overlays hide cleanly after closing special workspaces)"))
+            checked: !!DisplaySettings.globalValue("layers:allow_new_top_layers_over_existing_fullscreen")
+            disabled: root.busyOrPending || DisplaySettings.isGlobalOverridden("layers:allow_new_top_layers_over_existing_fullscreen")
+            onToggled: DisplaySettings.applyGlobalOption("layers:allow_new_top_layers_over_existing_fullscreen", checked)
+        }
+
         RowButton {
             visible: root.advancedExpanded
             last: true

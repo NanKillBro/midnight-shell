@@ -57,7 +57,6 @@ PageBase {
 
         ToggleRow {
             first: true
-            last: true
             text: Tr.tr("Show over fullscreen")
             subtext: Tr.tr("Show notifications, toasts, and OSD above fullscreen apps (disables direct scanout while fullscreen)")
             configNode: root.targetConfig.general
@@ -65,6 +64,20 @@ PageBase {
             checked: root.targetConfig.general.showOverFullscreen
             onToggled: {
                 root.targetConfig.general.showOverFullscreen = checked;
+                root.targetConfig.save();
+            }
+        }
+
+        ToggleRow {
+            last: true
+            text: Tr.tr("Show over fullscreen without direct scanout")
+            subtext: Tr.tr("Temporarily show notifications, toasts, and OSD over fullscreen apps only when direct scanout is inactive (zero polling; disable \"Allow new top layers over fullscreen\" in Display → Advanced on Hyprland 0.57+)")
+            configNode: root.targetConfig.general
+            propertyName: "showOverFullscreenWithoutScanout"
+            disabled: root.targetConfig.general.showOverFullscreen
+            checked: root.targetConfig.general.showOverFullscreenWithoutScanout
+            onToggled: {
+                root.targetConfig.general.showOverFullscreenWithoutScanout = checked;
                 root.targetConfig.save();
             }
         }

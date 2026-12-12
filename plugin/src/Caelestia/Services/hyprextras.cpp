@@ -152,6 +152,32 @@ void HyprExtras::refreshDevices() {
     });
 }
 
+void HyprExtras::checkDirectScanout() {
+    if (!m_scanoutCheck.isNull()) {
+        return;
+    }
+
+    m_scanoutCheck = makeRequestJson(u"monitors"_s, [this](bool success, const QJsonDocument& response) {
+        m_scanoutCheck.reset();
+        if (!success || !response.isArray()) {
+            return;
+        }
+
+        const auto monitors = response.array();
+        for (const auto& entry : monitors) {
+            const auto obj = entry.toObject();
+            const auto name = obj.value(u"name"_s).toString();
+            if (name.isEmpty()) {
+                continue;
+            }
+            const auto dsVal = obj.value(u"directScanoutTo"_s);
+            const auto dsStr = dsVal.isString() ? dsVal.toString() : dsVal.toVariant().toString();
+            const bool active = !dsStr.isEmpty() && dsStr != u"0"_s;
+            emit directScanoutChecked(name, active);
+        }
+    });
+}
+
 void HyprExtras::socketError(QLocalSocket::LocalSocketError error) const {
     if (!m_socketValid) {
         qCWarning(lcHypr) << "socketError: unable to connect to Hyprland event socket:" << error;
@@ -208,11 +234,23 @@ HyprExtras::SocketPtr HyprExtras::makeRequest(
     }
 
     auto socket = SocketPtr::create(this);
+    auto buffer = QSharedPointer<QByteArray>::create();
+    auto delivered = QSharedPointer<bool>::create(false);
 
     QObject::connect(socket.data(), &QLocalSocket::connected, this, [=, this] {
-        QObject::connect(socket.data(), &QLocalSocket::readyRead, this, [socket, callback] {
-            auto response = socket->readAll();
-            callback(true, std::move(response));
+        QObject::connect(socket.data(), &QLocalSocket::readyRead, this, [socket, buffer] {
+            buffer->append(socket->readAll());
+        });
+
+        QObject::connect(socket.data(), &QLocalSocket::readChannelFinished, this, [socket, buffer, delivered, callback] {
+            if (*delivered) {
+                return;
+            }
+            *delivered = true;
+            if (socket->isOpen() && socket->bytesAvailable() > 0) {
+                buffer->append(socket->readAll());
+            }
+            callback(true, std::move(*buffer));
             socket->close();
         });
 
@@ -221,8 +259,22 @@ HyprExtras::SocketPtr HyprExtras::makeRequest(
     });
 
     QObject::connect(socket.data(), &QLocalSocket::errorOccurred, this, [=](QLocalSocket::LocalSocketError err) {
+        if (err == QLocalSocket::PeerClosedError) {
+            if (!*delivered) {
+                *delivered = true;
+                if (socket->isOpen() && socket->bytesAvailable() > 0) {
+                    buffer->append(socket->readAll());
+                }
+                callback(true, std::move(*buffer));
+            }
+            socket->close();
+            return;
+        }
         qCWarning(lcHypr) << "makeRequest: error making request:" << err << "| request:" << request;
-        callback(false, {});
+        if (!*delivered) {
+            *delivered = true;
+            callback(false, {});
+        }
         socket->close();
     });
 

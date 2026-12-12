@@ -221,8 +221,8 @@ QtObject {
             kind: "setting",
             icon: "tune",
             label: Tr.tr("Advanced rendering"),
-            description: Tr.tr("Direct scanout, screen tearing, Auto-HDR, XWayland scaling and hardware cursors"),
-            keywords: "direct scanout allow tearing auto-hdr xwayland force zero scaling hardware cursor dpms wake content type"
+            description: Tr.tr("Direct scanout, screen tearing, Auto-HDR, XWayland scaling, hardware cursors and fullscreen top layers"),
+            keywords: "direct scanout allow tearing auto-hdr xwayland force zero scaling hardware cursor dpms wake content type layers fullscreen top allow_new_top_layers_over_existing_fullscreen"
         },
 
         // 4: Network
@@ -522,6 +522,15 @@ QtObject {
             label: Tr.tr("Show over fullscreen"),
             description: Tr.tr("Allow shell overlays (notifications, toasts, OSD) above fullscreen apps"),
             keywords: "fullscreen overlay direct scanout notifications toasts osd showOverFullscreen"
+        },
+        {
+            pageIdx: 11,
+            subPages: [],
+            kind: "setting",
+            icon: "fullscreen",
+            label: Tr.tr("Show over fullscreen when not in direct scanout"),
+            description: Tr.tr("Temporarily show notifications, toasts and OSD over fullscreen apps only when direct scanout is inactive"),
+            keywords: "fullscreen overlay direct scanout notifications toasts osd showOverFullscreenWithoutScanout"
         },
 
         // 12: Apps

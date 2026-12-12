@@ -30,9 +30,11 @@ public:
 
     Q_INVOKABLE void refreshOptions();
     Q_INVOKABLE void refreshDevices();
+    Q_INVOKABLE void checkDirectScanout();
 
 signals:
     void optionsChanged();
+    void directScanoutChecked(const QString& monitorName, bool active);
 
 private:
     using SocketPtr = QSharedPointer<QLocalSocket>;
@@ -47,6 +49,7 @@ private:
 
     SocketPtr m_optionsRefresh;
     SocketPtr m_devicesRefresh;
+    SocketPtr m_scanoutCheck;
 
     void socketError(QLocalSocket::LocalSocketError error) const;
     void socketStateChanged(QLocalSocket::LocalSocketState state);
