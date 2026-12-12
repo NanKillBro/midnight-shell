@@ -228,7 +228,7 @@ Singleton {
             return false;
         }
 
-        const normalized = DisplayHelpers.normalizeMonitorPositions(positionsMap, monitors);
+        const normalized = DisplayHelpers.normalizeMonitorPositions(positionsMap, monitors, userOverrides);
         const prevRules = [];
         const newRules = [];
         const updates = {};

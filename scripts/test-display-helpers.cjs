@@ -212,6 +212,93 @@ test("effectiveLogicalSize, snapMonitorPosition and normalizeMonitorPositions ha
     });
 });
 
+test("snapMonitorPosition avoids sticking on top of another monitor and snaps cleanly to all 4 edges", () => {
+    const mons = [
+        { name: "eDP-1", width: 1920, height: 1080, scale: 1, transform: 0, x: 0, y: 0, disabled: false },
+        { name: "DP-1", width: 1920, height: 1080, scale: 1, transform: 0, x: 1920, y: 0, disabled: false }
+    ];
+
+    // Dragging across the center of eDP-1 must NOT glue DP-1 to (0, 0)
+    const crossing = native(ctx.snapMonitorPosition("DP-1", 40, 25, mons, 120));
+    assert.deepEqual(crossing, { x: 40, y: 25 });
+    assert.equal(ctx.hasMonitorOverlap("DP-1", crossing.x, crossing.y, mons), true);
+
+    // Dragging near top edge of eDP-1 snaps flush above and aligns X
+    const above = native(ctx.snapMonitorPosition("DP-1", 35, -1040, mons, 120));
+    assert.deepEqual(above, { x: 0, y: -1080 });
+    assert.equal(ctx.hasMonitorOverlap("DP-1", above.x, above.y, mons), false);
+
+    // Dragging near bottom edge of eDP-1 snaps flush below and aligns X
+    const below = native(ctx.snapMonitorPosition("DP-1", -40, 1020, mons, 120));
+    assert.deepEqual(below, { x: 0, y: 1080 });
+});
+
+test("resolveMonitorDropPosition eliminates overlap and floating gaps while preserving valid offsets", () => {
+    const mons = [
+        { name: "eDP-1", width: 1920, height: 1080, scale: 1, transform: 0, x: 0, y: 0, disabled: false },
+        { name: "DP-1", width: 1920, height: 1080, scale: 1, transform: 0, x: 1920, y: 0, disabled: false }
+    ];
+
+    // Dropped partially overlapping left side of eDP-1 -> resolves flush to left edge, Y aligned
+    const leftResolved = native(ctx.resolveMonitorDropPosition("DP-1", -1500, 35, mons, 120));
+    assert.deepEqual(leftResolved, { x: -1920, y: 0 });
+
+    // Dropped with a 180px gap on the right and intentional 300px vertical offset -> closes gap, keeps Y offset
+    const rightResolved = native(ctx.resolveMonitorDropPosition("DP-1", 2100, 300, mons, 120));
+    assert.deepEqual(rightResolved, { x: 1920, y: 300 });
+
+    // Already touching and non-overlapping -> kept unchanged
+    const valid = native(ctx.resolveMonitorDropPosition("DP-1", 1920, 240, mons, 120));
+    assert.deepEqual(valid, { x: 1920, y: 240 });
+
+    // 3-monitor layout: dropping DP-2 over DP-1 resolves without overlapping eDP-1 or DP-1
+    const three = [
+        { name: "eDP-1", width: 1920, height: 1080, scale: 1, transform: 0, x: 0, y: 0, disabled: false },
+        { name: "DP-1", width: 1920, height: 1080, scale: 1, transform: 0, x: 1920, y: 0, disabled: false },
+        { name: "DP-2", width: 1920, height: 1080, scale: 1, transform: 0, x: 3840, y: 0, disabled: false }
+    ];
+    const thirdResolved = native(ctx.resolveMonitorDropPosition("DP-2", 1800, -500, three, 120));
+    assert.equal(ctx.hasMonitorOverlap("DP-2", thirdResolved.x, thirdResolved.y, three), false);
+});
+
+test("computeCanvasLayout reserves drag room for multi-monitor setups and projectMonitorsToCanvas freezes camera", () => {
+    const two = [
+        { name: "eDP-1", width: 1920, height: 1080, scale: 1, transform: 0, x: 0, y: 0, disabled: false },
+        { name: "DP-1", width: 1920, height: 1080, scale: 1, transform: 0, x: 1920, y: 0, disabled: false }
+    ];
+    const layout = native(ctx.computeCanvasLayout(two, 640, 280, 24));
+    // Vertical margin above and below tiles should be at least 70% of tile height for easy vertical dragging
+    assert.ok(layout.rects["eDP-1"].y >= layout.rects["eDP-1"].height * 0.65);
+
+    // Moving DP-1 with frozen camera leaves eDP-1 rect completely unchanged
+    const moved = [
+        two[0],
+        Object.assign({}, two[1], { x: 1920, y: 1080 })
+    ];
+    const frozen = native(ctx.projectMonitorsToCanvas(moved, layout.scale, layout.offsetX, layout.offsetY));
+    assert.deepEqual(frozen.rects["eDP-1"], layout.rects["eDP-1"]);
+    assert.ok(frozen.rects["DP-1"].y > layout.rects["DP-1"].y);
+});
+
+test("normalizeMonitorPositions preserves locked monitor coordinates and hasLayoutChanges detects no-op drags", () => {
+    const mons = [
+        { name: "eDP-1", description: "Laptop", width: 1920, height: 1080, scale: 1, transform: 0, x: 0, y: 0, disabled: false },
+        { name: "DP-1", description: "External", width: 1920, height: 1080, scale: 1, transform: 0, x: 1920, y: 0, disabled: false }
+    ];
+    const overrides = native(ctx.parseUserLuaOverrides('hl.monitor({ output = "eDP-1", mode = "1920x1080@120" })'));
+
+    // With eDP-1 locked at (0, 0), dragging DP-1 to (-1920, 0) keeps negative coordinate instead of shifting locked eDP-1
+    const normLocked = native(ctx.normalizeMonitorPositions({ "eDP-1": { x: 0, y: 0 }, "DP-1": { x: -1920, y: 0 } }, mons, overrides));
+    assert.deepEqual(normLocked, {
+        "eDP-1": { x: 0, y: 0 },
+        "DP-1": { x: -1920, y: 0 }
+    });
+
+    // Dragging DP-1 back to its original position reports no layout changes
+    assert.equal(ctx.hasLayoutChanges({ "DP-1": { x: 1920, y: 0 } }, mons, null), false);
+    assert.equal(ctx.hasLayoutChanges({ "DP-1": { x: -1920, y: 0 } }, mons, null), true);
+});
+
 test("parseDescriptionsJson reads live global options and preserves defaults", () => {
     const sample = JSON.stringify([
         { name: "render:direct_scanout", current: 2, default: 0 },

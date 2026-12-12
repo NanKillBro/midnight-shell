@@ -754,35 +754,33 @@ function ensureRequireInUserLua(userContent) {
 }
 
 // Layout arrangement canvas helpers
-function computeCanvasLayout(monitors, canvasW, canvasH, padding) {
-    var pad = padding !== undefined ? padding : 24;
+function _buildCanvasItems(monitors) {
     var active = [];
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    var enabledCount = 0;
+    var maxMonW = 0;
+    var maxMonH = 0;
+
     for (var i = 0; i < monitors.length; i++) {
         var m = monitors[i];
         var sz = effectiveLogicalSize(m);
-        active.push({
+        var entry = {
             name: m.name,
             x: Number(m.x) || 0,
             y: Number(m.y) || 0,
             w: sz.width,
             h: sz.height,
             disabled: !!m.disabled
-        });
-    }
-
-    if (active.length === 0 || canvasW <= 0 || canvasH <= 0)
-        return { scale: 1, offsetX: 0, offsetY: 0, rects: {} };
-
-    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    var enabledMaxX = 0;
-    for (var j = 0; j < active.length; j++) {
-        var a = active[j];
-        if (!a.disabled) {
-            minX = Math.min(minX, a.x);
-            minY = Math.min(minY, a.y);
-            maxX = Math.max(maxX, a.x + a.w);
-            maxY = Math.max(maxY, a.y + a.h);
-            enabledMaxX = Math.max(enabledMaxX, a.x + a.w);
+        };
+        active.push(entry);
+        if (!entry.disabled) {
+            enabledCount++;
+            minX = Math.min(minX, entry.x);
+            minY = Math.min(minY, entry.y);
+            maxX = Math.max(maxX, entry.x + entry.w);
+            maxY = Math.max(maxY, entry.y + entry.h);
+            maxMonW = Math.max(maxMonW, entry.w);
+            maxMonH = Math.max(maxMonH, entry.h);
         }
     }
 
@@ -801,22 +799,23 @@ function computeCanvasLayout(monitors, canvasW, canvasH, padding) {
         }
     }
 
-    var totalW = Math.max(1, maxX - minX);
-    var totalH = Math.max(1, maxY - minY);
-    var availW = Math.max(1, canvasW - pad * 2);
-    var availH = Math.max(1, canvasH - pad * 2);
-    var scale = Math.min(availW / totalW, availH / totalH);
-    // Avoid giant single-monitor fill
-    scale = Math.min(scale, 0.14);
+    return {
+        items: active,
+        enabledCount: enabledCount,
+        minX: minX,
+        minY: minY,
+        maxX: maxX,
+        maxY: maxY,
+        maxMonW: maxMonW,
+        maxMonH: maxMonH
+    };
+}
 
-    var drawW = totalW * scale;
-    var drawH = totalH * scale;
-    var offsetX = (canvasW - drawW) / 2 - minX * scale;
-    var offsetY = (canvasH - drawH) / 2 - minY * scale;
-
+function projectMonitorsToCanvas(monitors, scale, offsetX, offsetY) {
+    var built = _buildCanvasItems(monitors || []);
     var rects = {};
-    for (var r = 0; r < active.length; r++) {
-        var item = active[r];
+    for (var r = 0; r < built.items.length; r++) {
+        var item = built.items[r];
         rects[item.name] = {
             x: offsetX + item.x * scale,
             y: offsetY + item.y * scale,
@@ -828,7 +827,6 @@ function computeCanvasLayout(monitors, canvasW, canvasH, padding) {
             logicalH: item.h
         };
     }
-
     return {
         scale: scale,
         offsetX: offsetX,
@@ -837,8 +835,72 @@ function computeCanvasLayout(monitors, canvasW, canvasH, padding) {
     };
 }
 
-function snapMonitorPosition(draggedName, rawX, rawY, monitors, threshold) {
-    var snapDist = threshold !== undefined ? threshold : 120;
+function computeCanvasLayout(monitors, canvasW, canvasH, padding) {
+    var pad = padding !== undefined ? padding : 24;
+    if (!monitors || monitors.length === 0 || canvasW <= 0 || canvasH <= 0)
+        return { scale: 1, offsetX: 0, offsetY: 0, rects: {} };
+
+    var built = _buildCanvasItems(monitors);
+    if (built.items.length === 0)
+        return { scale: 1, offsetX: 0, offsetY: 0, rects: {} };
+
+    var totalW = Math.max(1, built.maxX - built.minX);
+    var totalH = Math.max(1, built.maxY - built.minY);
+    var availW = Math.max(1, canvasW - pad * 2);
+    var availH = Math.max(1, canvasH - pad * 2);
+
+    // Reserve breathing room around multi-monitor layouts so users can drag any
+    // display above, below, or beside the others without hitting the canvas edge.
+    var spanW = totalW;
+    var spanH = totalH;
+    if (built.enabledCount > 1) {
+        spanW = totalW + Math.max(totalW * 0.25, built.maxMonW * 0.9);
+        spanH = totalH + Math.max(totalH * 0.2, built.maxMonH * 1.15);
+    }
+
+    var scale = Math.min(availW / spanW, availH / spanH);
+    // Avoid giant single-monitor fill
+    scale = Math.min(scale, 0.14);
+
+    var drawW = totalW * scale;
+    var drawH = totalH * scale;
+    var offsetX = (canvasW - drawW) / 2 - built.minX * scale;
+    var offsetY = (canvasH - drawH) / 2 - built.minY * scale;
+
+    return projectMonitorsToCanvas(monitors, scale, offsetX, offsetY);
+}
+
+function _rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+    return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+}
+
+function _overlapsAny(ax, ay, aw, ah, others) {
+    for (var i = 0; i < others.length; i++) {
+        var o = others[i];
+        if (_rectsOverlap(ax, ay, aw, ah, o.x, o.y, o.w, o.h))
+            return true;
+    }
+    return false;
+}
+
+function _minEdgeOverlap(sizeA, sizeB) {
+    return Math.min(80, Math.floor(Math.min(sizeA, sizeB) * 0.25));
+}
+
+function _touchesAny(ax, ay, aw, ah, others) {
+    for (var i = 0; i < others.length; i++) {
+        var o = others[i];
+        var minY = _minEdgeOverlap(ah, o.h);
+        var minX = _minEdgeOverlap(aw, o.w);
+        var touchH = (ax + aw === o.x || ax === o.x + o.w) && (Math.min(ay + ah, o.y + o.h) - Math.max(ay, o.y) >= minY);
+        var touchV = (ay + ah === o.y || ay === o.y + o.h) && (Math.min(ax + aw, o.x + o.w) - Math.max(ax, o.x) >= minX);
+        if (touchH || touchV)
+            return true;
+    }
+    return false;
+}
+
+function _extractDragPeers(draggedName, monitors) {
     var dragged = null;
     var others = [];
     for (var i = 0; i < monitors.length; i++) {
@@ -850,6 +912,34 @@ function snapMonitorPosition(draggedName, rawX, rawY, monitors, threshold) {
         else if (!m.disabled)
             others.push(entry);
     }
+    return { dragged: dragged, others: others };
+}
+
+function _snapAxisValue(val, candidates, threshold) {
+    var best = val;
+    var bestDist = threshold + 1;
+    for (var i = 0; i < candidates.length; i++) {
+        var d = Math.abs(val - candidates[i]);
+        if (d < bestDist) {
+            bestDist = d;
+            best = candidates[i];
+        }
+    }
+    return best;
+}
+
+function hasMonitorOverlap(draggedName, x, y, monitors) {
+    var peers = _extractDragPeers(draggedName, monitors || []);
+    if (!peers.dragged || peers.others.length === 0)
+        return false;
+    return _overlapsAny(Math.round(x), Math.round(y), peers.dragged.w, peers.dragged.h, peers.others);
+}
+
+function snapMonitorPosition(draggedName, rawX, rawY, monitors, threshold) {
+    var snapDist = threshold !== undefined ? threshold : 120;
+    var peers = _extractDragPeers(draggedName, monitors || []);
+    var dragged = peers.dragged;
+    var others = peers.others;
 
     var x = Math.round(rawX);
     var y = Math.round(rawY);
@@ -861,56 +951,185 @@ function snapMonitorPosition(draggedName, rawX, rawY, monitors, threshold) {
     var bestY = y;
     var bestYDist = snapDist + 1;
 
+    // Pass 1: snap to adjacent (touching) edges first so monitors never stick on top of each other.
     for (var j = 0; j < others.length; j++) {
         var o = others[j];
-        var xCandidates = [
-            o.x + o.w,          // snap left edge to other's right edge
-            o.x - dragged.w,    // snap right edge to other's left edge
-            o.x,                // align left edges
-            o.x + o.w - dragged.w, // align right edges
-            Math.round(o.x + (o.w - dragged.w) / 2) // center X
-        ];
-        for (var xc = 0; xc < xCandidates.length; xc++) {
-            var dx = Math.abs(x - xCandidates[xc]);
-            if (dx < bestXDist) {
-                bestXDist = dx;
-                bestX = xCandidates[xc];
+        var nearVertBand = y + dragged.h >= o.y - snapDist && y <= o.y + o.h + snapDist;
+        var nearHorizBand = x + dragged.w >= o.x - snapDist && x <= o.x + o.w + snapDist;
+
+        if (nearVertBand) {
+            var xEdgeCandidates = [o.x + o.w, o.x - dragged.w];
+            for (var xe = 0; xe < xEdgeCandidates.length; xe++) {
+                var dxEdge = Math.abs(x - xEdgeCandidates[xe]);
+                if (dxEdge < bestXDist) {
+                    bestXDist = dxEdge;
+                    bestX = xEdgeCandidates[xe];
+                }
             }
         }
 
-        var yCandidates = [
-            o.y + o.h,          // snap top edge to other's bottom edge
-            o.y - dragged.h,    // snap bottom edge to other's top edge
-            o.y,                // align top edges
-            o.y + o.h - dragged.h, // align bottom edges
-            Math.round(o.y + (o.h - dragged.h) / 2) // center Y
-        ];
-        for (var yc = 0; yc < yCandidates.length; yc++) {
-            var dy = Math.abs(y - yCandidates[yc]);
-            if (dy < bestYDist) {
-                bestYDist = dy;
-                bestY = yCandidates[yc];
+        if (nearHorizBand) {
+            var yEdgeCandidates = [o.y + o.h, o.y - dragged.h];
+            for (var ye = 0; ye < yEdgeCandidates.length; ye++) {
+                var dyEdge = Math.abs(y - yEdgeCandidates[ye]);
+                if (dyEdge < bestYDist) {
+                    bestYDist = dyEdge;
+                    bestY = yEdgeCandidates[ye];
+                }
             }
         }
     }
 
+    // Pass 2: snap orthogonal edge alignments only along non-overlapping axes.
+    for (var k = 0; k < others.length; k++) {
+        var p = others[k];
+        var horizClear = bestX + dragged.w <= p.x || bestX >= p.x + p.w;
+        var vertClear = bestY + dragged.h <= p.y || bestY >= p.y + p.h;
+
+        if (horizClear) {
+            var yAlignCandidates = [
+                p.y,
+                p.y + p.h - dragged.h,
+                Math.round(p.y + (p.h - dragged.h) / 2)
+            ];
+            for (var ya = 0; ya < yAlignCandidates.length; ya++) {
+                var dyAlign = Math.abs(y - yAlignCandidates[ya]);
+                if (dyAlign < bestYDist) {
+                    bestYDist = dyAlign;
+                    bestY = yAlignCandidates[ya];
+                }
+            }
+        }
+
+        if (vertClear) {
+            var xAlignCandidates = [
+                p.x,
+                p.x + p.w - dragged.w,
+                Math.round(p.x + (p.w - dragged.w) / 2)
+            ];
+            for (var xa = 0; xa < xAlignCandidates.length; xa++) {
+                var dxAlign = Math.abs(x - xAlignCandidates[xa]);
+                if (dxAlign < bestXDist) {
+                    bestXDist = dxAlign;
+                    bestX = xAlignCandidates[xa];
+                }
+            }
+        }
+    }
+
+    if (_overlapsAny(bestX, bestY, dragged.w, dragged.h, others))
+        return { x: x, y: y };
+
     return { x: bestX, y: bestY };
 }
 
-function normalizeMonitorPositions(positionsMap, monitors) {
+function resolveMonitorDropPosition(draggedName, rawX, rawY, monitors, threshold) {
+    var snapDist = threshold !== undefined ? threshold : 120;
+    var peers = _extractDragPeers(draggedName, monitors || []);
+    var dragged = peers.dragged;
+    var others = peers.others;
+
+    var rx = Math.round(rawX);
+    var ry = Math.round(rawY);
+    if (!dragged || others.length === 0)
+        return { x: rx, y: ry };
+
+    if (!_overlapsAny(rx, ry, dragged.w, dragged.h, others) && _touchesAny(rx, ry, dragged.w, dragged.h, others))
+        return { x: rx, y: ry };
+
+    var best = null;
+    var bestDistSq = Infinity;
+
+    function consider(cx, cy) {
+        if (_overlapsAny(cx, cy, dragged.w, dragged.h, others))
+            return false;
+        if (!_touchesAny(cx, cy, dragged.w, dragged.h, others))
+            return false;
+        var dx = cx - rx;
+        var dy = cy - ry;
+        var d2 = dx * dx + dy * dy;
+        if (d2 < bestDistSq) {
+            bestDistSq = d2;
+            best = { x: cx, y: cy };
+        }
+        return true;
+    }
+
+    for (var i = 0; i < others.length; i++) {
+        var o = others[i];
+        var minYOv = _minEdgeOverlap(dragged.h, o.h);
+        var yMin = o.y - dragged.h + minYOv;
+        var yMax = o.y + o.h - minYOv;
+        var clampedY = Math.max(yMin, Math.min(yMax, ry));
+        var yAligns = [o.y, o.y + o.h - dragged.h, Math.round(o.y + (o.h - dragged.h) / 2)];
+        var snappedY = Math.max(yMin, Math.min(yMax, _snapAxisValue(clampedY, yAligns, snapDist)));
+
+        var sideXs = [o.x + o.w, o.x - dragged.w];
+        for (var sx = 0; sx < sideXs.length; sx++) {
+            var cx = sideXs[sx];
+            if (!consider(cx, snappedY)) {
+                var fallbacksY = [clampedY, o.y, o.y + o.h - dragged.h, Math.round(o.y + (o.h - dragged.h) / 2), yMin, yMax];
+                for (var bi = 0; bi < others.length; bi++) {
+                    if (bi === i)
+                        continue;
+                    fallbacksY.push(others[bi].y - dragged.h);
+                    fallbacksY.push(others[bi].y + others[bi].h);
+                }
+                for (var fy = 0; fy < fallbacksY.length; fy++) {
+                    var candY = fallbacksY[fy];
+                    if (candY >= yMin && candY <= yMax)
+                        consider(cx, candY);
+                }
+            }
+        }
+
+        var minXOv = _minEdgeOverlap(dragged.w, o.w);
+        var xMin = o.x - dragged.w + minXOv;
+        var xMax = o.x + o.w - minXOv;
+        var clampedX = Math.max(xMin, Math.min(xMax, rx));
+        var xAligns = [o.x, o.x + o.w - dragged.w, Math.round(o.x + (o.w - dragged.w) / 2)];
+        var snappedX = Math.max(xMin, Math.min(xMax, _snapAxisValue(clampedX, xAligns, snapDist)));
+
+        var sideYs = [o.y + o.h, o.y - dragged.h];
+        for (var sy = 0; sy < sideYs.length; sy++) {
+            var cy = sideYs[sy];
+            if (!consider(snappedX, cy)) {
+                var fallbacksX = [clampedX, o.x, o.x + o.w - dragged.w, Math.round(o.x + (o.w - dragged.w) / 2), xMin, xMax];
+                for (var bj = 0; bj < others.length; bj++) {
+                    if (bj === i)
+                        continue;
+                    fallbacksX.push(others[bj].x - dragged.w);
+                    fallbacksX.push(others[bj].x + others[bj].w);
+                }
+                for (var fx = 0; fx < fallbacksX.length; fx++) {
+                    var candX = fallbacksX[fx];
+                    if (candX >= xMin && candX <= xMax)
+                        consider(candX, cy);
+                }
+            }
+        }
+    }
+
+    return best || { x: dragged.x, y: dragged.y };
+}
+
+function normalizeMonitorPositions(positionsMap, monitors, overrides) {
+    var hasLockedEnabled = false;
     var minX = Infinity;
     var minY = Infinity;
     for (var i = 0; i < monitors.length; i++) {
         var m = monitors[i];
         if (m.disabled)
             continue;
+        if (overrides && getMonitorOverrideInfo(overrides, m).overridden)
+            hasLockedEnabled = true;
         var pos = positionsMap[m.name] || { x: m.x, y: m.y };
         minX = Math.min(minX, Math.round(pos.x));
         minY = Math.min(minY, Math.round(pos.y));
     }
-    if (!isFinite(minX))
+    if (!isFinite(minX) || hasLockedEnabled)
         minX = 0;
-    if (!isFinite(minY))
+    if (!isFinite(minY) || hasLockedEnabled)
         minY = 0;
 
     var out = {};
@@ -925,4 +1144,33 @@ function normalizeMonitorPositions(positionsMap, monitors) {
         };
     }
     return out;
+}
+
+function hasLayoutChanges(draftPositions, monitors, overrides) {
+    if (!monitors || monitors.length === 0)
+        return false;
+    var origMap = {};
+    var nextMap = {};
+    for (var i = 0; i < monitors.length; i++) {
+        var m = monitors[i];
+        if (m.disabled)
+            continue;
+        origMap[m.name] = { x: Math.round(m.x), y: Math.round(m.y) };
+        var d = draftPositions && draftPositions[m.name];
+        nextMap[m.name] = d ? { x: Math.round(d.x), y: Math.round(d.y) } : { x: Math.round(m.x), y: Math.round(m.y) };
+    }
+    var normOrig = normalizeMonitorPositions(origMap, monitors, overrides);
+    var normNext = normalizeMonitorPositions(nextMap, monitors, overrides);
+    for (var j = 0; j < monitors.length; j++) {
+        var mon = monitors[j];
+        if (mon.disabled)
+            continue;
+        var a = normOrig[mon.name];
+        var b = normNext[mon.name];
+        if (!a || !b)
+            continue;
+        if (a.x !== b.x || a.y !== b.y)
+            return true;
+    }
+    return false;
 }
