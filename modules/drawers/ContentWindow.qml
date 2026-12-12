@@ -60,7 +60,11 @@ StyledWindow {
         screenState.launcher = false;
         screenState.session = false;
         screenState.dashboard = false;
+        screenState.sidebar = false;
+        screenState.utilities = false;
+        screenState.workspaceDrawer = false;
         panels.popouts.close();
+        bar.closeTray();
     }
 
     name: "drawers"
@@ -111,6 +115,8 @@ StyledWindow {
         id: focusGrab
 
         active: {
+            if (root.hasFullscreen)
+                return false;
             const s = root.screenState;
             const conf = root.contentItem.Config;
             if (s.workspaceDrawer) return true;
