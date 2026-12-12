@@ -50,5 +50,23 @@ PageBase {
             subtext: Config.utilities.enabled ? Tr.trCtx("Enabled", "panel status") : Tr.trCtx("Disabled", "panel status")
             onClicked: root.nState.openSubPage(5)
         }
+
+        SectionHeader {
+            text: Tr.tr("Fullscreen")
+        }
+
+        ToggleRow {
+            first: true
+            last: true
+            text: Tr.tr("Show over fullscreen")
+            subtext: Tr.tr("Show notifications, toasts, and OSD above fullscreen apps (disables direct scanout while fullscreen)")
+            configNode: root.targetConfig.general
+            propertyName: "showOverFullscreen"
+            checked: root.targetConfig.general.showOverFullscreen
+            onToggled: {
+                root.targetConfig.general.showOverFullscreen = checked;
+                root.targetConfig.save();
+            }
+        }
     }
 }

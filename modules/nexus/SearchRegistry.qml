@@ -514,6 +514,15 @@ QtObject {
             description: Tr.tr("Keep awake, screen recorder and quick toggles panel"),
             keywords: "utilities keep awake screen recorder quick toggles dnd vpn screenshot"
         },
+        {
+            pageIdx: 11,
+            subPages: [],
+            kind: "setting",
+            icon: "fullscreen",
+            label: Tr.tr("Show over fullscreen"),
+            description: Tr.tr("Allow shell overlays (notifications, toasts, OSD) above fullscreen apps"),
+            keywords: "fullscreen overlay direct scanout notifications toasts osd showOverFullscreen"
+        },
 
         // 12: Apps
         {

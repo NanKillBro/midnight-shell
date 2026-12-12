@@ -55,14 +55,17 @@ PageBase {
         SelectRow {
             first: true
             label: qsTr("Show in fullscreen")
-            subtext: qsTr("Whether notifications appear over fullscreen apps")
+            subtext: root.targetConfig.general.showOverFullscreen ? qsTr("Whether notifications appear over fullscreen apps") : qsTr("Requires \"Show over fullscreen\" in Panels to appear over fullscreen apps")
             configNode: root.targetConfig.notifs
             propertyName: "fullscreen"
             menuItems: root.notifFullscreenItems
-            active: root.notifFullscreenItems[Math.max(0, root.notifFullscreenValues.indexOf(root.targetConfig.notifs.fullscreen))]
+            active: root.notifFullscreenItems[root.targetConfig.notifs.fullscreen] ?? root.notifFullscreenItems[0]
             onSelected: item => {
-                root.targetConfig.notifs.fullscreen = root.notifFullscreenValues[root.notifFullscreenItems.indexOf(item)];
-                root.targetConfig.save();
+                const idx = root.notifFullscreenItems.indexOf(item);
+                if (idx >= 0) {
+                    root.targetConfig.notifs.fullscreen = idx;
+                    root.targetConfig.save();
+                }
             }
         }
 
@@ -129,7 +132,7 @@ PageBase {
         SelectRow {
             first: true
             label: qsTr("Show in fullscreen")
-            subtext: qsTr("Whether toasts appear over fullscreen apps")
+            subtext: root.targetConfig.general.showOverFullscreen ? qsTr("Whether toasts appear over fullscreen apps") : qsTr("Requires \"Show over fullscreen\" in Panels to appear over fullscreen apps")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "fullscreen"
             menuItems: root.toastFullscreenItems
